@@ -69,14 +69,14 @@ N = samples actually in the QTL model (VCF ∩ expression ∩ covariates, minus 
     untested_common_variants.GRCh38.tsv.gz   common (cohort AF 1-99%) variants absent from >=1 panel, for proxy lookups
 03-twas-weights/
     fusion/gene_{eur,afr,amr}{,_rn}, fusion/gene_all_LDREF_rn   FUSION gene weights (WEIGHTS.tar.gz + .pos + WGTLIST + models_sum)
-    predixcan/fetalBrain_geneWeights_predictDB.db               READ WARNING_predixcan_db_sign_inverted.txt FIRST
+    predixcan/fetalBrain_geneWeights_predictDB.signfixed.db     corrected PrediXcan db (use this; original .db kept, see WARNING_*.txt)
     POINTER_isoTWAS_Wen2023.txt                                 where the isoform TWAS weights are and how to use them
 04-supplementary/  ST1-ST7.xlsx (paper tables), data_S1-S9/ (Data S1-S9: purity-filtered SuSiE eQTL, Tri1/Tri2 cis-h2, module eQTL)
 00_restricted/     individual-level or sample-level inputs (group gandal_lab only; never copy off Respublica)
     panel_samples/<qtl>_<panel>.samples.txt   ld_genotypes/<mixed|eur|amr|afr>.{pgen,pvar,psam}  (QTL genotypes, IDs = GRCh38 chr:pos:REF:ALT)
     sample_metadata/metadata_654.tsv          qtl_inputs_from_gandalNAS/ (covariate files restored from the NAS backup)
     ukb_eur20k_hg38/ukb_eur20k_hg38.afreq.gz  allele frequencies of the UKB EUR 20k LD panel (palindrome strand check)
-tools/             wen_coloc (one-command SuSiE-coloc), env/ (conda env), hub_colocalization/ (pinned hub runner + PATCHES.md),
+tools/             wen_coloc (one-command SuSiE-coloc; wen_coloc_v1.0/ = previous version), env/ (conda env), hub_colocalization/ (pinned hub runner + PATCHES.md),
                    convert_wen_to_hub_schema.py, validate_coloc_ready.py
 05-example-runs/   scz_pgc3_2021/ (wen_coloc output for PGC3 SCZ EUR, all 20 panels) + comparison with the paper's coloc
 MANIFEST/          release_catalog.tsv, moves.tsv (old -> new path, inode), undo_moves.sh, MD5SUMS.*, table_validation.tsv, github_release_assets.md5
@@ -122,7 +122,8 @@ bgzip + tabix (`-s1 -b2 -e2 -S1`), sorted by GRCh38 position, header line first.
 `02-annotation/variants_<panel>.tsv.gz`: sid (= variant_id above), snp, rsid, chr, pos_hg19, pos_hg38, ref_hg19, alt_hg19 (VCF alleles),
 effect_allele/other_allele (GRCh38 strand), is_indel, indel_alleles_inverted, match (`same` = placed by the cohort's own hg38 record;
 `lifted_chain` = placed by GRCh37->GRCh38 chain liftover with the GRCh38 REF base confirmed; `swapped` = indel with inverted REF/ALT
-strings; `pos_only` = unusable), alt_af_genotype_panel, in_ukb_ld, coloc_usable.
+strings; `pos_only` = unusable), strand_flip_hg19_to_hg38 (True when the GRCh37 -> GRCh38 mapping is on the minus strand, so `ref_hg19`/`alt_hg19`
+are the complements of the GRCh38 alleles; 508-605 variants per panel), alt_af_genotype_panel, in_ukb_ld, coloc_usable.
 
 ## Original tables (`00-original/`), in one line each
 - nominal `*_all_assoc.txt.gz`: `pid sid dist npval slope fdr` (eQTL Tri1/Tri2: `T1/T2-all.chunks.txt.gz`, no header, `pid sid dist npval slope`;
@@ -136,14 +137,18 @@ strings; `pos_only` = unusable), alt_af_genotype_panel, in_ukb_ld, coloc_usable.
   commit `a66a3c30973f`) with two opt-in patches described in `tools/hub_colocalization/PATCHES.md` (proposed upstream). `wen_coloc` only
   prepares inputs, runs every pair through the runner, and collects results; every runner check still runs for every pair.
 - GWAS side: the user's GWAS (EUR), lifted to GRCh38 if needed (UCSC chain), INFO >= 0.7, MAF >= 0.01, matched to the UKB EUR 20k unrelated
-  GRCh38 LD panel by position and allele set. LD = signed Pearson r of allele counts in those 20,000 people, missing calls mean-imputed
+  GRCh38 LD panel (`shared/biobank/UKBB/derived/app104375_ld_ref_eur20k_hg38/`) by position and allele set. LD = signed Pearson r of allele counts in those 20,000 people, missing calls mean-imputed
   (plink2 `--export Av`). The UKB hard-call panel has up to ~5% missing calls per variant; plink2's pairwise r is then not positive
   semidefinite, which the runner rejects.
 - QTL side: the coloc-ready table of each panel; LD = in-sample genotypes of exactly that panel's QTL samples (`00_restricted`), plink2
   `--r-unphased square bin ref-based`. Mixed/AMR/AFR panels therefore get ancestry-matched LD.
-- Loci: GWAS leads at P < 5e-8, one +-500 kb window per lead (leads closer than 1 Mb merge); MHC (chr6:25-35 Mb) and the chr8 inversion
-  (chr8:8.1-11.9 Mb) excluded; or your own windows with `--loci`. Features tested: TSS (isoQTL: transcript start; sQTL: intron start) within
-  1 Mb of the lead (the lead lies in the feature's cis window) and minimum QTL P < 1e-5 inside the window.
+- Loci: significant GWAS SNPs (P < 5e-8) are grouped when their +-500 kb windows touch; each locus spans its first to last significant
+  SNP +-500 kb, so every significant SNP has 500 kb of flank inside a tested window. A locus is split, at a gap >= 100 kb between significant
+  SNPs, only when it would hold more than 6,000 GWAS SNPs; split loci can overlap (`overlaps_loci` in `loci.tsv`). MHC (chr6:25-35 Mb) and
+  the chr8 inversion (chr8:8.1-11.9 Mb) are excluded; or give your own windows with `--loci`. Features tested: TSS (isoQTL: transcript start;
+  sQTL: intron start) within 1 Mb of any significant SNP of the locus (a significant SNP lies in the feature's cis window) and minimum QTL
+  P < 1e-5 inside the window. Each pair is analysed over the part of the locus window covered by that feature's cis-window variants
+  (GWAS lead and proxy r2 defined within that span).
 - Runner settings: L = 10, p1 = p2 = 1e-4, p12 = 5e-6 (sensitivity grid 1e-7 .. 1e-5), PP.H4 threshold 0.8, LD/z consistency s <= 0.05,
   >= 50 shared SNPs, min_overlap 0.5 (the panels lack 15-30% of common variants, so retention is ~0.6-0.85 by construction), sdY = 1 for QTLs.
 - Evidence gates. QTL side (hub default): the QTL lead and >= 95% of the QTL's regional ABF weight must survive harmonisation.
@@ -163,8 +168,8 @@ strings; `pos_only` = unusable), alt_af_genotype_panel, in_ukb_ld, coloc_usable.
   and an independent refit from genotypes for eqtl/isoqtl/sqtl mixed and eqtl EUR, r = 1.0). All checks pass: `MANIFEST/table_validation.tsv`.
 - Tool: synthetic tests (shared, distinct and null genes; lost lead; allele swaps; palindromic causal SNP) recover the simulated truth, and the
   five hub runner test suites pass with both patches.
-- Real data: PGC3 SCZ EUR (2021 public release, 67,390 cases / 94,015 controls), all 20 panels: 230 loci, 22,525 locus x feature pairs;
-  posteriors for 8,107 pairs at 170 of 218 loci with candidate features; 324 credible-set pairs with PP.H4 >= 0.8 at 45 loci (79 genes).
+- Real data: PGC3 SCZ EUR (2021 public release, 67,390 cases / 94,015 controls), all 20 panels: 221 loci, 26,564 locus x feature pairs;
+  posteriors for 9,332 pairs at 176 of 211 loci with candidate features; 318 credible-set pairs with PP.H4 >= 0.8 at 46 loci (75 genes).
   See `05-example-runs/scz_pgc3_2021/`, including the comparison with the paper's coloc.abf results.
 
 ## Known issues (read before interpreting results)
@@ -178,7 +183,10 @@ strings; `pos_only` = unusable), alt_af_genotype_panel, in_ukb_ld, coloc_usable.
 2. **Indels with inverted alleles.** 64-69k ALT-major indels per panel survived liftover with REF/ALT strings swapped. Their slopes are correct
    for the allele labelled ALT in the VCF, but harmonising them to other data by allele string flips the sign. They are flagged
    (`indel_alleles_inverted`) and excluded from coloc (`coloc_usable = FALSE`).
-3. **PrediXcan db sign inverted** (`03-twas-weights/predixcan/WARNING_predixcan_db_sign_inverted.txt`). FUSION weights are correct.
+3. **PrediXcan db:** the public file has inverted signs and no `extra` table, so MetaXcan cannot load it. Use
+   `03-twas-weights/predixcan/fetalBrain_geneWeights_predictDB.signfixed.db` (alleles swapped, `extra` added, verified against the FUSION
+   enet weights; see `WARNING_predixcan_db_sign_inverted.txt`). S-PrediXcan also needs a covariance file, which is not in the release.
+   FUSION weights are correct as released.
 4. **isoTWAS (Bhattacharya 2023, Wen2023 panel):** two allele-label conventions across models; use only with `counted_allele = "bim"`
    (`03-twas-weights/POINTER_isoTWAS_Wen2023.txt`).
 5. **Sample identity:** four QTL samples do not match their own genotype or are contaminated (HSB289, HSB615, 1781, 11449). They are in
@@ -197,6 +205,8 @@ strings; `pos_only` = unusable), alt_af_genotype_panel, in_ukb_ld, coloc_usable.
 - Not here (pointers only): RNA-seq BAMs (`globus/hoffman2_cindywen/isoform_twas_final_backup_from_h2/star/`, 7.2 TB), imputed genotypes
   (`.../isoform_twas/genotype/all_data/isec_R2_greater_than_3/`), expression matrices, HCP sweeps and duplicate formats (still in the mirror).
 - Checksums: `md5sum -c MD5SUMS.txt` from this folder (data folders); `MANIFEST/MD5SUMS.00-original.txt` for `00-original/`.
+- Protection: the Isilon export ignores chmod write-bit removal, so files here stay group-writable. Integrity rests on these checksums and
+  the daily Isilon snapshots (`/mnt/isilon/gandal_lab/.snapshot/gandal_lab_daily_*`); restore a damaged file from the newest snapshot.
 
 ## Rules
 - Individual-level data (`00_restricted/`) stay on Respublica, group gandal_lab only.

@@ -11,6 +11,8 @@ E$read.table <- function(file, ...) { fi <- file.info(file); key <- paste(normal
   x <- utils::read.table(file, ...); if (length(.rt) >= 3) .rt[[1]] <<- NULL; .rt[[key]] <<- x; x }
 E$eigen <- function(x, ...) { for (e in .eg) if (identical(e$x, x)) return(e$v)
   v <- base::eigen(x, ...); if (length(.eg) >= 4) .eg <<- .eg[-1]; .eg[[length(.eg) + 1]] <<- list(x = x, v = v); v }
+# credible_sets is written by the runner as an unnamed JSON array [trait1, trait2]
+ncs <- function(rec, k) { x <- unlist(rec$qc$credible_sets); if (length(x) >= k) as.integer(x[[k]]) else NA_integer_ }
 rows <- list()
 for (i in seq_len(nrow(pairs))) {
   p <- pairs[i, ]; t0 <- Sys.time()
@@ -18,7 +20,7 @@ for (i in seq_len(nrow(pairs))) {
   rec <- tryCatch(jsonlite::read_json(file.path(p$out, "run.json")), error = function(e) list(status = "failed", reason = "no run.json"))
   base <- data.frame(pair = p$pair, status = rec$status %||% "failed", reason = rec$reason %||% NA_character_,
                      retained = rec$qc$retained %||% NA, s_gwas = rec$qc$ld1$estimated_s %||% NA, s_qtl = rec$qc$ld2$estimated_s %||% NA,
-                     n_cs_gwas = rec$qc$credible_sets$trait1 %||% NA, n_cs_qtl = rec$qc$credible_sets$trait2 %||% NA,
+                     n_cs_gwas = ncs(rec, 1), n_cs_qtl = ncs(rec, 2),
                      gwas_lead_retained = rec$qc$association$trait1$lead_retained %||% NA,
                      qtl_lead_retained = rec$qc$association$trait2$lead_retained %||% NA,
                      gwas_gate = rec$qc$association$trait1$gate %||% NA,

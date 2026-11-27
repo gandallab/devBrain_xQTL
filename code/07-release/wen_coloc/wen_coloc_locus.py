@@ -12,6 +12,9 @@ run,lid=sys.argv[1],sys.argv[2]; RUN=json.load(open(f'{run}/run_settings.json'))
 REL=CFG['release_root']; PL=CFG['plink2']; TBX=CFG['tabix']
 L=pd.read_csv(f'{run}/loci.tsv',sep='\t',dtype={'chr':str}).set_index('locus').loc[lid]
 c,lead=str(L.chr),int(L.lead_pos); s0,e0=int(L.start),int(L.end); W=int(D['window'])
+# significant-SNP span of the locus (v1.1 loci); user loci and v1.0 loci fall back to the lead position
+sg0=int(L.sig_start) if 'sig_start' in L and pd.notna(L.sig_start) else lead
+sg1=int(L.sig_end) if 'sig_end' in L and pd.notna(L.sig_end) else lead
 LD=f'{run}/loci/{lid}'; os.makedirs(LD,exist_ok=True)
 def sh(cmd): return subprocess.run(cmd,shell=True,check=True,capture_output=True,text=True,executable='/bin/bash').stdout
 def tabix(fn,cols):
@@ -67,6 +70,17 @@ gm,GR=write_ld_imputed(CFG['ukb_ld_pfile'],g.uid.values,g.key.values,c,g.pos.ast
 lead_i=int(np.argmax(np.abs(t1.beta.values/t1.se.values))); li=list(gm.snp.values).index(t1.snp.values[lead_i])
 pd.DataFrame({'snp':gm.snp.values,'r2':np.round(GR[li,:]**2,8)}).to_csv(f'{LD}/gwas_lead_r2.tsv',sep='\t',index=False)
 lead_key=L.get('lead_key') if 'lead_key' in L else None
+PROX={}
+def prox_file(rs_,re_):
+    # r2 (UKB) of every GWAS SNP in [rs_, re_] to the GWAS lead of that region (max |beta/se|, as the runner defines it)
+    if (rs_,re_) in PROX: return PROX[(rs_,re_)]
+    m_=(t1.position>=rs_)&(t1.position<=re_)
+    if m_.sum()<D['min_snps']: PROX[(rs_,re_)]=None; return None
+    sub1=t1[m_&t1.snp.isin(ukb_idx)]; li_=ukb_idx[sub1.snp.values[int(np.argmax(np.abs(sub1.beta.values/sub1.se.values)))]]
+    ii=[ukb_idx[k] for k in sub1.snp.values]
+    fn=f'{LD}/gwas_lead_r2_{rs_}_{re_}.tsv'
+    pd.DataFrame({'snp':sub1.snp.values,'r2':np.round(GR[li_,ii]**2,8)}).to_csv(fn,sep='\t',index=False)
+    PROX[(rs_,re_)]=fn; return fn
 # ---- panels ----
 P=pd.read_csv(f'{REL}/02-annotation/panels.tsv',sep='\t'); P=P[P.coloc_ready]
 want=RUN.get('panels','all'); P=P if want=='all' else P[(P.qtl_type+'_'+P.panel).isin(want.split(','))]
@@ -98,13 +112,19 @@ for r in P.itertuples():
     fp=feat_pos(r.qtl_type)
     mp=q.groupby('feature_id').p_value.min()
     fpos=pd.Series({f:fp.get(f,np.nan) for f in mp.index})
-    sel=mp[(mp<D['feature_min_p'])&((fpos-lead).abs()<=D.get('feature_max_dist',W))].index   # lead inside the feature's +-1 Mb cis window
+    dist=np.maximum(0,np.maximum(sg0-fpos,fpos-sg1))   # distance from TSS/intron start to the nearest significant GWAS SNP span
+    sel=mp[(mp<D['feature_min_p'])&(dist<=D.get('feature_max_dist',W))].index   # a significant SNP lies inside the feature's +-1 Mb cis window
     if not len(sel): continue
     qv=q.drop_duplicates('key'); wid=qv.snp.str.split(':',expand=True)       # Wen ID = chr:pos:REF(hg38):ALT
     wm,_=write_ld(f"{REL}/00_restricted/ld_genotypes/{r.genotype_panel}",qv.snp.values,qv.key.values,c,qv.pos.astype(int).values,
                   wid[2].values,wid[3].values,f'{LD}/ld_{tag}',keep=f"{REL}/{r.sample_list}")
     for f in sel:
         sub=q[q.feature_id==f].drop_duplicates('key')
+        # per-pair region = locus window intersected with this feature's tested cis SNPs, so the runner's overlap check compares
+        # like with like (in a wide locus a feature's +-1 Mb cis window covers only part of the window)
+        rs_,re_=max(s0,int(sub.pos.min())),min(e0,int(sub.pos.max()))
+        pf_=prox_file(rs_,re_)
+        if pf_ is None: continue
         tf=f'{LD}/qtl_{tag}__{f.replace(":","_")}.tsv'
         pd.DataFrame({'snp':sub.key,'chr':c,'position':sub.pos.astype(int),'effect_allele':sub.effect_allele,'other_allele':sub.other_allele,
                       'beta':sub.beta,'se':sub.se,'maf':sub.maf.clip(lower=1e-6,upper=0.5)}).to_csv(tf,sep='\t',index=False)
@@ -114,7 +134,7 @@ for r in P.itertuples():
                       'source':'UKB app104375 EUR 20k unrelated, GRCh38 pgen; Pearson r of mean-imputed allele counts (plink2 --export traw; counted allele from COUNTED)'}}
         if RUN['type']=='cc' and RUN.get('s'): t1spec['s']=RUN['s']
         if RUN['type']=='quant' and RUN.get('sdY'): t1spec['sdY']=RUN['sdY']
-        cfgp={'method':'susie','build':'GRCh38','region':{'chr':c,'start':s0,'end':e0},'L':D['L'],'p1':D['p1'],'p2':D['p2'],'p12':D['p12'],
+        cfgp={'method':'susie','build':'GRCh38','region':{'chr':c,'start':rs_,'end':re_},'L':D['L'],'p1':D['p1'],'p2':D['p2'],'p12':D['p12'],
               'p12_grid':D['p12_grid'],'h4_threshold':D['h4_threshold'],'min_snps':D['min_snps'],'min_overlap':D['min_overlap'],
               'min_association_coverage':D['min_association_coverage'],'max_s':D['max_s'],'trait1':t1spec,
               'trait2':{'file':tf,'type':'quant','N':int(r.N),'sdY':1,'build':'GRCh38','ancestry':anc_q,
@@ -122,7 +142,7 @@ for r in P.itertuples():
                         'ld':{'matrix':f'{LD}/ld_{tag}.r.tsv','variants':f'{LD}/ld_{tag}.variants.tsv','build':'GRCh38','ancestry':anc_q,'measure':'signed_r',
                               'source':f'in-sample Wen genotypes ({r.genotype_panel} VCF), this panel\'s {r.N} QTL samples; plink2 --r-unphased square bin ref-based (counted = REF)'}}}
         pid=f'{tag}__{f.replace(":","_")}'
-        if D.get('gwas_proxy_r2'): cfgp['association_gate']={'trait1':{'proxy_r2_file':f'{LD}/gwas_lead_r2.tsv','min_proxy_r2':D['gwas_proxy_r2']}}
+        if D.get('gwas_proxy_r2'): cfgp['association_gate']={'trait1':{'proxy_r2_file':pf_,'min_proxy_r2':D['gwas_proxy_r2']}}
         cfgp['verified_palindromes']=f'{LD}/verified_palindromes.txt'   # GWAS: UKB-frequency checked; Wen: hg38-FASTA REF (all coloc_usable)
         json.dump(cfgp,open(f'{LD}/cfg_{pid}.json','w'),indent=1)
         pairs.append(dict(pair=pid,panel=tag,feature_id=f,gene_symbol=sub.gene_symbol.iloc[0],ensg=sub.ensg.iloc[0],qtl_min_p_window=float(mp[f]),
@@ -132,6 +152,14 @@ pp=pd.DataFrame(pairs); pp.to_csv(f'{LD}/pairs.tsv',sep='\t',index=False)
 status.update(n_pairs=len(pp))
 if len(pp):
     subprocess.run(f"{CFG['rscript']} {here}/wen_coloc_batch.R {CFG['hub_runner']} {LD}/pairs.tsv {LD}/results.tsv",shell=True,check=True)
+    # r2 (UKB EUR 20k) between the GWAS credible-set lead (hit1) and the QTL credible-set lead (hit2) of each row
+    rs=pd.read_csv(f'{LD}/results.tsv',sep='\t')
+    if 'hit1' in rs and 'hit2' in rs:
+        def r2h(h1,h2):
+            i,j=ukb_idx.get(h1),ukb_idx.get(h2)
+            return round(float(GR[i,j]**2),4) if i is not None and j is not None else np.nan
+        rs['hits_r2_ukb']=[r2h(h1,h2) if isinstance(h1,str) and isinstance(h2,str) else np.nan for h1,h2 in zip(rs.hit1,rs.hit2)]
+        rs.to_csv(f'{LD}/results.tsv',sep='\t',index=False)
 status['status']='done'; json.dump(status,open(f'{LD}/locus_status.json','w'),default=str)
 if not RUN.get('keep_ld',False):
     for f in os.listdir(LD):

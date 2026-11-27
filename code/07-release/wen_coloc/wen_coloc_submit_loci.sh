@@ -7,11 +7,11 @@ col=$(head -1 "$OUT/loci.tsv" | tr '\t' '\n' | grep -nx n_gwas_snps_ukb | cut -d
 L6=; L12=; L20=
 while IFS=$'\t' read -r idx n; do
   if   [ -z "$n" ] || [ "$n" -le 4000 ]; then L6="${L6:+$L6,}$idx"
-  elif [ "$n" -le 8000 ]; then L12="${L12:+$L12,}$idx"
-  else L20="${L20:+$L20,}$idx"; fi
+  elif [ "$n" -le 6500 ]; then L12="${L12:+$L12,}$idx"
+  else L20="${L20:+$L20,}$idx"; fi   # >6,500 SNPs: 24G (chr8 CSMD1, 7,529 SNPs, peaked above 12G)
 done < <(awk -F'\t' -v c="${col:-0}" 'NR>1{print NR-1 "\t" (c>0 ? $c : "")}' "$OUT/loci.tsv")
 DEP=""
-for tier in "6G:$L6" "12G:$L12" "20G:$L20"; do
+for tier in "6G:$L6" "12G:$L12" "24G:$L20"; do
   mem=${tier%%:*}; list=${tier#*:}
   [ -n "$list" ] || continue
   J=$($SB --parsable --job-name=wen_coloc_loci --account=$ACC --partition=$PART --cpus-per-task=1 --mem=$mem --time=24:00:00 \

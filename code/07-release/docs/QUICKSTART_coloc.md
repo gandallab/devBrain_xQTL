@@ -34,10 +34,11 @@ Write `--out` to your scratch or project space, not inside this release folder.
 |---|---|
 | run_report.md | settings, counts, lead coverage per panel, status meanings |
 | coloc_hits.tsv | credible-set pairs with PP.H4 >= 0.8 (status complete) |
-| coloc_all.tsv | every locus x panel x feature pair (one row per credible-set pair): status, reason, PP.H0-H4, CS lead SNPs (hit1 = GWAS, hit2 = QTL), p12 range where H4 >= 0.8, s (LD/z diagnostic) per side, GWAS gate columns (gwas_lead_retained, gwas_best_proxy, gwas_best_proxy_r2, gwas_abf_mass_retained) |
+| coloc_hits_by_gene.tsv | one row per locus x gene with a hit: panels, max PP.H4, whether every hit is proxy-based, max `hits_r2_ukb`, overlapping loci |
+| coloc_all.tsv | every locus x panel x feature pair (one row per credible-set pair): status, reason, PP.H0-H4, CS lead SNPs (hit1 = GWAS, hit2 = QTL), `hits_r2_ukb` (UKB EUR r2 between hit1 and hit2), credible sets per side (`n_cs_gwas`, `n_cs_qtl`), p12 range where H4 >= 0.8, s (LD/z diagnostic) per side, GWAS gate columns (gwas_lead_retained, gwas_best_proxy, gwas_best_proxy_r2, gwas_abf_mass_retained) |
 | review_required.tsv | pairs stopped by a runner gate, with the reason |
 | coverage.tsv | per locus x panel: is the GWAS lead tested in the panel; best tested proxy and its r2 (UKB EUR) |
-| loci.tsv, loci_status.tsv | loci tested |
+| loci.tsv, loci_status.tsv | loci tested: window, significant-SNP span (`sig_start`-`sig_end`), lead, SNP count, `overlaps_loci` |
 | loci/<locus>/runs/<pair>/ | full hub-runner output per pair (run.json, harmonization.tsv, summary.tsv, sensitivity.tsv, aligned inputs) |
 
 ## Reading the results
@@ -48,19 +49,23 @@ Write `--out` to your scratch or project space, not inside this release folder.
   the panel, or the QTL lead / >= 5% of the QTL's evidence lies on SNPs missing from the GWAS. This is not evidence against colocalisation.
 - Palindromic (A/T, C/G) SNPs are kept only when strand-verified (see run_report.md, section Palindromic SNPs). This needs an
   allele-frequency column in your GWAS file; without one, all palindromic SNPs are dropped and many more pairs become review_required.
-- **unresolved**: SuSiE found no credible set for one trait. Not evidence for distinct variants.
+- **complete + PP.H4 >= 0.8 with `hits_r2_ukb` < 0.5**: the two credible-set leads are in weak LD; inspect both credible sets
+  (`loci/<locus>/runs/<pair>/`) before describing a shared variant.
+- **unresolved**: SuSiE found no credible set for one trait (`n_cs_gwas` / `n_cs_qtl` say which). Not evidence for distinct variants. On the
+  QTL side this is usually a weak QTL (|z| about 5 or less).
 - Same gene in several panels (e.g. eqtl_mixed and eqtl_eur) are not independent replications; the panels share samples.
 
 ## Time and resources
 One 1-CPU job per locus, all loci in parallel; memory is set per locus from its SNP count (6, 12 or 20 GB). For PGC3 SCZ with all 20
-panels (230 loci, 22,525 pairs): prep 10 min; median locus 5 min, longest 1.8 h; about 2-3 h end to end when the queue is free.
+panels (221 loci, 26,564 pairs): prep about 15 min; median locus 10 min, longest about 10 h (loci with several
+hundred features). Plan on 5-10 h (the few loci with 700-1,200 features set the pace) end to end when the queue is free.
 Each run is independent: re-running needs a new --out directory.
 
 ## Method in one paragraph (for a Methods section)
 Colocalisation used SuSiE-coloc (coloc 5.2.3, susieR 0.14.2) via the hub colocalization runner (commit a66a3c30973f, with the opt-in verified-palindrome and GWAS proxy-gate patches). For each GWAS locus
-(lead P < 5e-8, +-500 kb, MHC and chr8 inversion excluded), GWAS LD was computed in 20,000 unrelated UK Biobank EUR participants (GRCh38; Pearson r of allele counts, missing calls mean-imputed)
+(all P < 5e-8 variants within 1 Mb of each other grouped; window = first to last significant variant +-500 kb; MHC and chr8 inversion excluded), GWAS LD was computed in 20,000 unrelated UK Biobank EUR participants (GRCh38; Pearson r of allele counts, missing calls mean-imputed)
 and QTL LD from the genotypes of the same fetal-brain samples in which each QTL panel was mapped (Wen et al. 2024). Features with
-transcription start (or intron start) within 1 Mb of the lead and minimum QTL P < 1e-5 in the window were tested. SuSiE was fitted
+transcription start (or intron start) within 1 Mb of any significant GWAS variant of the locus and minimum QTL P < 1e-5 in the window were tested, each over the part of the locus window covered by the feature's cis-window variants. SuSiE was fitted
 with L = 10 on the identical variant set for both traits; priors p1 = p2 = 1e-4, p12 = 5e-6 (sensitivity 1e-7 to 1e-5); PP.H4 >= 0.8 was
 considered supportive. Pairs were not analysed if the QTL lead variant or >= 5% of the QTL's regional ABF evidence was lost during
 harmonisation, if neither the GWAS lead nor a variant in LD with it (r2 >= 0.8, UKB EUR) was retained (the QTL panels lack variants whose

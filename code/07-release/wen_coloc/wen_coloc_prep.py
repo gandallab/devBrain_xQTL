@@ -152,20 +152,61 @@ if a.loci:
         rows.append(dict(lead_pos=int(b.pos),lead_key=b.key,lead_rsid=b.get('rsid'),lead_p=b.pp,lead_in_ukb=bool(b.in_ukb)))
     loci=pd.concat([loci.drop(columns=[c for c in ['lead_pos'] if c in loci]).reset_index(drop=True),pd.DataFrame(rows)],axis=1)
     rep['user_loci_without_gwas_variants']=int(loci.lead_key.isna().sum()); loci=loci[loci.lead_key.notna()]
-    loci['lead_pos']=loci.lead_pos.astype(int)
+    loci['lead_pos']=loci.lead_pos.astype(int); loci['sig_start']=loci.lead_pos; loci['sig_end']=loci.lead_pos
 else:
+    # Automatic loci (v1.1). Significant SNPs (P < lead_p, outside excluded regions) are clustered when their +-window
+    # intervals touch; each locus spans [first significant SNP - window, last + window], so every significant SNP has a
+    # full window of flank inside a tested locus. A locus with more than max_locus_snps UKB-matched GWAS SNPs is split at
+    # its largest gap between significant SNPs (pieces may overlap). v1.0 tested only lead +- window and suppressed other
+    # leads within 2 x window, which left signals 0.5-1 Mb from a stronger lead in no window.
     pv=g['p'] if g['p'].notna().any() else 2*__import__('scipy.stats',fromlist=['norm']).norm.sf(np.abs(g.beta/g.se))
-    s=g.assign(pp=pv)[lambda x: x.pp<a.lead_p].sort_values('pp'); picked=[]
-    for r in s.itertuples():
-        if excluded(r.chr,r.pos): continue
-        if any(r.chr==c and abs(r.pos-p_)<2*a.window for c,p_,_ in picked): continue
-        picked.append((r.chr,r.pos,r))
-    loci=pd.DataFrame([dict(chr=c,lead_pos=p_,start=max(1,p_-a.window),end=p_+a.window,lead_key=r.key,lead_rsid=r.rsid,lead_p=r.pp,lead_in_ukb=bool(r.in_ukb)) for c,p_,r in picked])
-    loci=loci.sort_values(['chr','lead_pos'],key=lambda x: x.astype(int)).reset_index(drop=True) if len(loci) else loci
-    if len(loci): loci.insert(0,'locus',['L%03d'%(i+1) for i in range(len(loci))])
+    sig=g.assign(pp=pv)[lambda x: x.pp<a.lead_p]
+    sig=sig[[not excluded(c,p_) for c,p_ in zip(sig.chr,sig.pos)]].sort_values(['chr','pos'])
+    maxs=int(CFG['defaults'].get('max_locus_snps',6000))
+    upos={c_:np.sort(v.values) for c_,v in g[g.in_ukb].groupby('chr').pos}
+    def nsnp(c_,s_,e_):
+        v=upos.get(c_,np.array([])); return int(np.searchsorted(v,e_,'right')-np.searchsorted(v,s_,'left'))
+    min_gap=int(CFG['defaults'].get('min_split_gap',100000)); hard=int(CFG['defaults'].get('max_ld_snps',10000))
+    def split(c_,d):
+        # left-to-right sweep: grow a locus while its window stays <= max_locus_snps, then cut at the last gap between significant
+        # SNPs that is >= min_split_gap. Without such a gap the locus keeps growing (dense clusters, e.g. CSMD1 on chr8) up to the
+        # runner's hard limit max_ld_snps. Every significant SNP keeps a full window of flank inside its locus.
+        p=d.pos.values.astype(int); n=len(p); out=[]; i=0
+        win=lambda i_,j_: nsnp(c_,max(1,p[i_]-a.window),p[j_]+a.window)
+        while i<n:
+            j=i
+            while j+1<n and win(i,j+1)<=maxs: j+=1
+            if j+1<n and p[j+1]-p[j]<min_gap:
+                ks=[k for k in range(i,j) if p[k+1]-p[k]>=min_gap]
+                if ks: j=ks[-1]
+                else:
+                    while j+1<n and p[j+1]-p[j]<min_gap and win(i,j+1)<=hard: j+=1
+            out.append(d.iloc[i:j+1]); i=j+1
+        return out
+    pieces=[]
+    for c_,d in sig.groupby('chr',sort=False):
+        brk=np.r_[0,np.where(np.diff(d.pos.values)>2*a.window)[0]+1,len(d)]
+        for i in range(len(brk)-1): pieces+=[(c_,x) for x in split(c_,d.iloc[brk[i]:brk[i+1]])]
+    rows=[]
+    for c_,d in pieces:
+        b=d.sort_values('pp').iloc[0]
+        rows.append(dict(chr=c_,lead_pos=int(b.pos),start=max(1,int(d.pos.min())-a.window),end=int(d.pos.max())+a.window,
+                         sig_start=int(d.pos.min()),sig_end=int(d.pos.max()),n_sig_snps=len(d),
+                         lead_key=b.key,lead_rsid=b.rsid,lead_p=b.pp,lead_in_ukb=bool(b.in_ukb)))
+    loci=pd.DataFrame(rows)
+    if len(loci):
+        loci=loci.sort_values(['chr','start'],key=lambda x: x.astype(int)).reset_index(drop=True)
+        loci.insert(0,'locus',['L%03d'%(i+1) for i in range(len(loci))])
+        ov=[]
+        for r in loci.itertuples():
+            o=loci[(loci.chr==r.chr)&(loci.locus!=r.locus)&(loci.start<=r.end)&(loci.end>=r.start)].locus
+            ov.append(','.join(o))
+        loci['overlaps_loci']=ov
+    rep['n_sig_snps_outside_excluded']=len(sig)
 if len(loci):
     gu=g[g.in_ukb]; loci['n_gwas_snps_ukb']=[int(((gu.chr==str(r.chr))&(gu.pos>=r.start)&(gu.pos<=r.end)).sum()) for r in loci.itertuples()]
     loci=loci[['locus']+[c for c in loci if c!='locus']]   # locus id must be column 1 (array tasks read it)
 rep['excluded_regions_GRCh38']=EXCL; rep['n_loci']=len(loci)
+if len(loci) and 'n_sig_snps' in loci: rep['locus_rule']='v1.1 span of significant SNPs +- window; split above max_locus_snps'
 loci.to_csv(os.path.join(a.out,'loci.tsv'),sep='\t',index=False)
 json.dump(rep,open(os.path.join(a.out,'prep_report.json'),'w'),indent=1,default=str); print(json.dumps(rep,indent=1,default=str))
