@@ -1,0 +1,76 @@
+#!/bin/bash
+# wen_coloc - SuSiE-coloc of any GWAS against every Wen et al. 2024 fetal-brain eQTL/isoQTL/sQTL panel (Respublica).
+# Docs: /mnt/isilon/gandal_lab/shared/dev-brain-bulk/wen-science-2024/QUICKSTART_coloc.md
+set -euo pipefail
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+CFG=$HERE/wen_coloc_config.json
+PY=$(python3 -c "import json;print(json.load(open('$CFG'))['python'])" 2>/dev/null || echo "$HERE/../env/bin/python")
+usage(){ cat <<EOF
+Usage: wen_coloc --gwas FILE --build GRCh37|GRCh38 --type cc|quant --N N [--s CASE_FRACTION] --out DIR [options]
+Required:
+  --gwas FILE      GWAS summary statistics (tsv/csv/whitespace, optionally gzipped; EUR ancestry)
+  --build B        genome build of the GWAS positions: GRCh37 (hg19) or GRCh38 (hg38)
+  --type T         cc (case-control; beta = log OR) or quant (quantitative)
+  --N N            GWAS sample size (effective N for meta-analyses of case-control studies)
+  --s S            case fraction N_cases/N_total (required for --type cc)
+  --out DIR        new output directory
+Options:
+  --panels LIST    comma list of panels, e.g. eqtl_mixed,sqtl_eur (default: all 20 coloc-ready panels)
+  --loci FILE      tsv with chr,start,end[,locus,lead_pos] (GRCh38) instead of automatic P<5e-8 loci
+  --map k=COL,...  override column detection (keys: snp chr pos ea oa beta or se z p eaf info n)
+  --sdY X          SD of a quantitative GWAS trait (default: estimated by coloc from MAF)
+  --feature-p P    min QTL P in window for a feature to be tested (default 1e-5)
+  --window BP      half-width of each locus window (default 500000)
+  --local          run everything in this shell (small tests only); default submits SLURM jobs
+  --account A --partition P   SLURM account/partition (default hpcusers / defq)
+EOF
+exit 1; }
+GWAS=;BUILD=;TYPE=;N=;S=;OUT=;PANELS=all;LOCI=;MAP=;SDY=;FP=;WIN=;LOCAL=0;ACC=hpcusers;PART=defq
+while [ $# -gt 0 ]; do case $1 in
+  --gwas) GWAS=$(readlink -f "$2"); shift 2;; --build) BUILD=$2; shift 2;; --type) TYPE=$2; shift 2;; --N) N=$2; shift 2;;
+  --s) S=$2; shift 2;; --out) OUT=$2; shift 2;; --panels) PANELS=$2; shift 2;; --loci) LOCI=$(readlink -f "$2"); shift 2;;
+  --map) MAP=$2; shift 2;; --sdY) SDY=$2; shift 2;; --feature-p) FP=$2; shift 2;; --window) WIN=$2; shift 2;;
+  --local) LOCAL=1; shift;; --account) ACC=$2; shift 2;; --partition) PART=$2; shift 2;; -h|--help) usage;; *) echo "unknown option $1"; usage;; esac; done
+[ -n "$GWAS" ] && [ -n "$BUILD" ] && [ -n "$TYPE" ] && [ -n "$N" ] && [ -n "$OUT" ] || usage
+[ "$TYPE" != cc ] || [ -n "$S" ] || { echo "--s is required for --type cc"; exit 1; }
+[ ! -e "$OUT" ] || [ -z "$(ls -A "$OUT")" ] || { echo "--out must be a new or empty directory"; exit 1; }
+mkdir -p "$OUT/logs"; OUT=$(readlink -f "$OUT")
+"$PY" - "$OUT" <<EOF
+import json,sys
+o={'overrides':{}}
+o.update(gwas="$GWAS",build="$BUILD",type="$TYPE",N=float("$N"),panels="$PANELS",gwas_source="$GWAS (user-supplied)")
+if "$S": o['s']=float("$S")
+if "$SDY": o['sdY']=float("$SDY")
+if "$FP": o['overrides']['feature_min_p']=float("$FP")
+if "$WIN": o['overrides']['window']=int("$WIN")
+json.dump(o,open(sys.argv[1]+'/run_settings.json','w'),indent=1)
+EOF
+PREP_ARGS="--gwas $GWAS --out $OUT --build $BUILD --type $TYPE --N $N ${S:+--s $S} ${SDY:+--sdY $SDY} ${LOCI:+--loci $LOCI} ${MAP:+--map $MAP} ${WIN:+--window $WIN}"
+BGZ=$("$PY" -c "import json;print(json.load(open('$CFG'))['bgzip'])"); TBX=$("$PY" -c "import json;print(json.load(open('$CFG'))['tabix'])")
+STAGE1="$PY $HERE/wen_coloc_prep.py $PREP_ARGS && gzip -dc $OUT/gwas.GRCh38.tsv.gz | $BGZ -c > $OUT/gwas.GRCh38.tsv.bgz && $TBX -f -s 1 -b 2 -e 2 -S 1 $OUT/gwas.GRCh38.tsv.bgz && rm $OUT/gwas.GRCh38.tsv.gz"
+if [ $LOCAL = 1 ]; then
+  bash -c "$STAGE1"
+  for L in $(tail -n +2 $OUT/loci.tsv | cut -f1); do "$PY" $HERE/wen_coloc_locus.py $OUT $L > $OUT/logs/$L.log 2>&1 || echo "locus $L failed (see logs/$L.log)"; done
+  "$PY" $HERE/wen_coloc_aggregate.py $OUT; exit 0
+fi
+export SLURM_CONF=${SLURM_CONF:-/cm/shared/apps/slurm/var/etc/slurm/slurm.conf}
+SB=${SBATCH:-/cm/shared/apps/slurm/current/bin/sbatch}
+cat > $OUT/logs/stage1.sbatch <<EOF
+#!/bin/bash
+#SBATCH --job-name=wen_coloc_prep
+#SBATCH --account=$ACC
+#SBATCH --partition=$PART
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=9G
+#SBATCH --time=04:00:00
+#SBATCH --output=$OUT/logs/stage1_%j.log
+set -euo pipefail
+export SLURM_CONF=$SLURM_CONF OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+$STAGE1
+NL=\$(( \$(wc -l < $OUT/loci.tsv) - 1 ))
+if [ \$NL -lt 1 ]; then "$PY" $HERE/wen_coloc_aggregate.py $OUT; exit 0; fi
+bash $HERE/wen_coloc_submit_loci.sh $OUT $HERE $ACC $PART "$PY" $SB
+EOF
+JID=$($SB --parsable $OUT/logs/stage1.sbatch)
+echo "wen_coloc: submitted prep job $JID. It will submit one job per locus and a final report job."
+echo "Results: $OUT/run_report.md, $OUT/coloc_hits.tsv, $OUT/coloc_all.tsv (when all jobs finish). Monitor: squeue -u \$USER"

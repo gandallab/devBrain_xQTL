@@ -1,0 +1,55 @@
+{
+ "release_root": "/mnt/isilon/gandal_lab/shared/dev-brain-bulk/wen-science-2024",
+ "ukb_ld_pfile": "/mnt/isilon/gandal_lab/shared/biobank/UKBB/derived/app104375_ld_ref_eur20k_hg38/ukb_imp_eur_unrelated_ldref_hg38",
+ "ukb_ld_note": "UKB application 104375, 20,000 unrelated EUR, imputed, MAF>=0.01, CrossMap-lifted to GRCh38 (build script UKBB_EUR.sh next to it). The shared/biobank/UKBB README lists it under derived/app104375_ld_ref_eur20k_hg38, but that folder was empty on 2026-11-25.",
+ "chain_GRCh37_to_GRCh38": "/mnt/isilon/gandal_lab/globus/hoffman2_shared/refGenomes/hg19/GRCh37_to_GRCh38.chain.gz",
+ "plink2": "/mnt/isilon/gandal_lab/shared/dev-brain-bulk/wen-science-2024/tools/env/bin/plink2",
+ "tabix": "/mnt/isilon/gandal_lab/shared/dev-brain-bulk/wen-science-2024/tools/env/bin/tabix",
+ "bgzip": "/mnt/isilon/gandal_lab/shared/dev-brain-bulk/wen-science-2024/tools/env/bin/bgzip",
+ "rscript": "/mnt/isilon/gandal_lab/shared/dev-brain-bulk/wen-science-2024/tools/env/bin/Rscript",
+ "python": "/mnt/isilon/gandal_lab/shared/dev-brain-bulk/wen-science-2024/tools/env/bin/python",
+ "hub_runner": "/mnt/isilon/gandal_lab/shared/dev-brain-bulk/wen-science-2024/tools/hub_colocalization/scripts/run_coloc.R",
+ "hub_commit": "a66a3c30973f2e9bb182d9e9e549ab48171b6f47",
+ "excluded_regions_GRCh38": [
+  [
+   "6",
+   25000000,
+   35000000
+  ],
+  [
+   "8",
+   8100000,
+   11900000
+  ]
+ ],
+ "defaults": {
+  "window": 500000,
+  "lead_p": 5e-08,
+  "feature_min_p": 1e-05,
+  "L": 10,
+  "p1": 0.0001,
+  "p2": 0.0001,
+  "p12": 5e-06,
+  "p12_grid": [
+   1e-07,
+   5e-07,
+   1e-06,
+   5e-06,
+   1e-05
+  ],
+  "h4_threshold": 0.8,
+  "min_snps": 50,
+  "min_overlap": 0.5,
+  "min_association_coverage": 0.95,
+  "max_s": 0.05,
+  "min_maf": 0.01,
+  "min_info": 0.7,
+  "max_ld_snps": 10000,
+  "gwas_proxy_r2": 0.8,
+  "feature_max_dist": 1000000
+ },
+ "min_overlap_rationale": "The hub runner default (0.8) is a coarse retention check. Every Wen panel lacks 15-30% of common variants (ALT-major sites dropped in 2022), so GWAS-to-panel retention is ~0.6-0.85 by construction. The evidence-based gates stay at their defaults: the GWAS and QTL lead variants must be retained and >=95% of each trait's regional ABF mass must be retained; a GWAS lead missing from the panel therefore yields review_required, not a posterior.",
+ "max_palindrome_maf": 0.4,
+ "max_palindrome_af_diff": 0.1,
+ "ukb_afreq": "/mnt/isilon/gandal_lab/shared/dev-brain-bulk/wen-science-2024/00_restricted/ukb_eur20k_hg38/ukb_eur20k_hg38.afreq.gz"
+}
