@@ -6,7 +6,7 @@ genotypes of that panel's own QTL samples), then one hub-runner config per featu
 window, and runs all of them through wen_coloc_batch.R (the pinned hub colocalization runner with the opt-in patches
 listed in hub_colocalization/PATCHES.md).
 v1.2 (2026-11-30): the QTL trait table holds every coloc-usable tested variant of the feature in the window (v1.1 kept only
-variants shared with the GWAS and UKB, so the runner's QTL lead / ABF-mass gate could not fail); the variant-overlap minimum
+variants shared with the GWAS and UKB, so the runner's QTL lead / ABF-mass gate could not see QTL evidence elsewhere); the variant-overlap minimum
 applies to the GWAS side only (min_overlap_traits); QTL LD is mean-imputed Pearson r on the panel's samples; per-pair flags
 gwas_locus_lead_in_span, gwas_region_lead_in_ukb, qtl_lead_shared; per-row hits_r2_qtl_panel and low_cs_lead_r2.
 QTL-side proxy gate (qtl_proxy_r2, default 0.8): the QTL trait passes if its lead or a shared SNP with r2 >= 0.8 to it

@@ -38,7 +38,7 @@ Upstream: patches 1-2 were proposed to mgandal/AgentIc-bioskills (branch coloc-v
   run.json, and `parameters.min_overlap_traits` records the setting.
 - Why: wen_coloc v1.2 passes the QTL trait's full regional table (every coloc-usable tested variant, including indels and
   variants absent from the GWAS or the UKB EUR LD panel) so that the runner's trait2 association gate can see a QTL lead the
-  GWAS does not carry. v1.1 pre-filtered trait2 to GWAS-and-UKB variants, which made that gate unable to fail. With the full
+  GWAS does not carry. v1.1 pre-filtered trait2 to GWAS-and-UKB variants, which made that gate blind to QTL evidence on the other variants. With the full
   table, the trait2 variant fraction measures ancestry/panel differences rather than lost evidence, so the evidence gate, not the
   count, decides for trait2.
 - Regression test: tests/test_overlap_traits.R (default unchanged; trait1-only overlap; absent trait2 lead -> review_required;
