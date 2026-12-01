@@ -18,9 +18,15 @@ if len(res):
     for c in ['nsnps','hit1','hit2','idx1','idx2','PP.H0.abf','PP.H1.abf','PP.H2.abf','PP.H3.abf','PP.H4.abf','p12_pass_range']:
         if c not in res: res[c]=np.nan   # fixed schema even when no pair reached inference
     res=res.merge(loci[['locus','chr','lead_pos']+[c for c in ['lead_rsid','lead_p'] if c in loci]],on='locus',how='left')
-    first=['locus','chr','lead_pos','lead_rsid','lead_p','panel','feature_id','gene_symbol','ensg','status','PP.H4.abf','PP.H3.abf','hit1','hit2',
-           'hits_r2_ukb','hits_r2_qtl_panel','low_cs_lead_r2','p12_pass_range','gwas_locus_lead_in_span','gwas_region_lead_in_ukb','qtl_lead_shared','qtl_min_p_window']
-    res=res[[c for c in first if c in res]+[c for c in res if c not in first]]
+    # the 39 v1.1 columns keep their positions (positional readers); columns added in v1.2 follow in a fixed order
+    v11=['locus','chr','lead_pos','lead_rsid','lead_p','panel','feature_id','gene_symbol','ensg','status','PP.H4.abf','PP.H3.abf','hit1','hit2',
+         'hits_r2_ukb','p12_pass_range','qtl_min_p_window','pair','reason','retained','s_gwas','s_qtl','n_cs_gwas','n_cs_qtl','gwas_lead_retained',
+         'qtl_lead_retained','gwas_gate','gwas_best_proxy','gwas_best_proxy_r2','gwas_abf_mass_retained','qtl_abf_mass_retained',
+         'verified_palindromes_kept','seconds','nsnps','idx1','idx2','PP.H0.abf','PP.H1.abf','PP.H2.abf']
+    v12=['hits_r2_qtl_panel','low_cs_lead_r2','gwas_locus_lead_in_span','gwas_region_lead_in_ukb','qtl_lead_shared','gwas_region_lead',
+         'qtl_lead_variant','region_start','region_end','qtl_variants_pair','qtl_variants_pair_shared','fraction_gwas','fraction_qtl']
+    order=[c for c in v11+v12 if c in res]
+    res=res[order+[c for c in res if c not in order]]
     res.to_csv(f'{run}/coloc_all.tsv',sep='\t',index=False)
     hits=res[(res.status=='complete')&(res['PP.H4.abf']>=D['h4_threshold'])].sort_values('PP.H4.abf',ascending=False)
     hits.to_csv(f'{run}/coloc_hits.tsv',sep='\t',index=False)
