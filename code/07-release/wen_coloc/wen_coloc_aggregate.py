@@ -24,7 +24,8 @@ if len(res):
          'qtl_lead_retained','gwas_gate','gwas_best_proxy','gwas_best_proxy_r2','gwas_abf_mass_retained','qtl_abf_mass_retained',
          'verified_palindromes_kept','seconds','nsnps','idx1','idx2','PP.H0.abf','PP.H1.abf','PP.H2.abf']
     v12=['hits_r2_qtl_panel','low_cs_lead_r2','gwas_locus_lead_in_span','gwas_region_lead_in_ukb','qtl_lead_shared','gwas_region_lead',
-         'qtl_lead_variant','region_start','region_end','qtl_variants_pair','qtl_variants_pair_shared','fraction_gwas','fraction_qtl']
+         'qtl_lead_variant','region_start','region_end','qtl_variants_pair','qtl_variants_pair_shared','fraction_gwas','fraction_qtl',
+         'qtl_gate','qtl_best_proxy','qtl_best_proxy_r2']
     order=[c for c in v11+v12 if c in res]
     res=res[order+[c for c in res if c not in order]]
     res.to_csv(f'{run}/coloc_all.tsv',sep='\t',index=False)
@@ -38,6 +39,7 @@ if len(res):
         agg=dict(chr=('chr','first'),lead_rsid=('lead_rsid','first'),lead_p=('lead_p','first'),
             panels=('panel',lambda x: ','.join(sorted(set(x)))),max_PP_H4=('PP.H4.abf','max'),
             proxy_only=('gwas_lead_retained',lambda x: not x.astype(str).str.upper().eq('TRUE').any()))
+        if 'qtl_lead_retained' in hg: agg['qtl_proxy_only']=('qtl_lead_retained',lambda x: not x.astype(str).str.upper().eq('TRUE').any())
         if 'hits_r2_ukb' in hg: agg['max_hits_r2_ukb']=('hits_r2_ukb','max')
         if 'hits_r2_qtl_panel' in hg: agg['max_hits_r2_qtl_panel']=('hits_r2_qtl_panel','max')
         if 'low_cs_lead_r2' in hg: agg['all_low_cs_lead_r2']=('low_cs_lead_r2',lambda x: x.astype(str).str.upper().eq('TRUE').all())
@@ -52,7 +54,7 @@ def cnt(x): return x.value_counts().to_dict() if len(x) else {}
 pairs_status=cnt(res.drop_duplicates(['locus','pair']).status) if len(res) else {}
 lines=[f"# wen_coloc run report", "",
  f"GWAS: {RUN['gwas']} ({RUN['build']}, type {RUN['type']}, N {RUN['N']}{', s '+str(RUN['s']) if RUN.get('s') else ''})",
- f"Method: SuSiE-coloc through the pinned hub colocalization runner (commit {CFG['hub_commit'][:12]}, opt-in patches in hub_colocalization/PATCHES.md); GWAS LD = UKB EUR 20k (GRCh38); QTL LD = in-sample Wen genotypes of each panel's QTL samples (mean-imputed r). wen_coloc {CFG.get('version','')}: each QTL trait table holds every coloc-usable tested variant of the feature, so a QTL lead the GWAS lacks stops the pair (review_required); the variant-overlap minimum ({D['min_overlap']}) applies to {', '.join(D.get('min_overlap_traits',['trait1','trait2']))}.",
+ f"Method: SuSiE-coloc through the pinned hub colocalization runner (commit {CFG['hub_commit'][:12]}, opt-in patches in hub_colocalization/PATCHES.md); GWAS LD = UKB EUR 20k (GRCh38); QTL LD = in-sample Wen genotypes of each panel's QTL samples (mean-imputed r). wen_coloc {CFG.get('version','')}: each QTL trait table holds every coloc-usable tested variant of the feature; evidence gates: GWAS side lead or UKB r2 >= {D.get('gwas_proxy_r2','-')} proxy retained, QTL side lead or panel-LD r2 >= {D.get('qtl_proxy_r2','-')} proxy retained (otherwise review_required); the variant-overlap minimum ({D['min_overlap']}) applies to {', '.join(D.get('min_overlap_traits',['trait1','trait2']))}.",
  f"Priors p1={D['p1']} p2={D['p2']} p12={D['p12']}; H4 threshold {D['h4_threshold']}; loci = all P < {D['lead_p']} GWAS SNPs grouped when within {2*D['window']} bp, window = first to last significant SNP +-{D['window']} bp (split above {D.get('max_locus_snps','-')} SNPs); each pair is restricted to the window part covered by the feature's cis SNPs; features with min P < {D['feature_min_p']} in the window and TSS/intron start within {D.get('feature_max_dist',D['window'])} bp of a significant SNP.",
  "", "## Palindromic SNPs (A/T, C/G)",
  (lambda pr: f"- GWAS palindromes in UKB: {pr.get('palindromic_in_ukb',0)}; strand-verified and kept: {pr.get('palindromic_verified',0)}; dropped (MAF >= 0.4): {pr.get('palindromic_maf_too_high',0)}; dropped (frequency discordant with UKB EUR): {pr.get('palindromic_freq_discordant',0)}"+(f"\n- WARNING: {pr['note']}" if pr.get('note') else ''))(json.load(open(f'{run}/prep_report.json')).get('palindromes',{})),
@@ -66,14 +68,15 @@ if len(hits):
     nflag=lambda col: int(hits[col].astype(str).str.upper().eq('FALSE').sum()) if col in hits else 0
     lines+=[f"- Of these: credible-set leads weakly linked (r2 < 0.5 in UKB EUR or in the QTL panel; low_cs_lead_r2): {flag('low_cs_lead_r2')}; "
             f"locus GWAS lead outside the pair's span (gwas_locus_lead_in_span = FALSE): {nflag('gwas_locus_lead_in_span')}; "
-            f"regional GWAS lead absent from UKB EUR 20k (gwas_region_lead_in_ukb = FALSE): {nflag('gwas_region_lead_in_ukb')}"]
+            f"regional GWAS lead absent from UKB EUR 20k (gwas_region_lead_in_ukb = FALSE): {nflag('gwas_region_lead_in_ukb')}; "
+            f"resting on a GWAS proxy (gwas_lead_retained = FALSE): {nflag('gwas_lead_retained')}; on a QTL proxy (qtl_lead_retained = FALSE): {nflag('qtl_lead_retained')}"]
 if len(cov):
     lt=cov.groupby('panel').lead_tested_in_panel.mean().round(3)
     lines+=["", "## GWAS lead coverage", "Fraction of loci whose GWAS lead variant is tested in each panel (the rest can only colocalise through an r2 >= 0.8 UKB proxy; with none, the pair is review_required):", ""]
     lines+=[f"- {k}: {v}" for k,v in lt.items()]
 lines+=["", "## Status meanings",
  "- complete: posterior computed; read PP.H4 together with PP.H3 and p12_pass_range.",
- "- review_required: an evidence gate stopped the pair before inference (GWAS lead untested with no r2 >= 0.8 proxy retained; QTL lead or >= 5% of QTL ABF mass lost; LD/z inconsistency s > max_s; or allele-switch candidates). Not evidence against colocalisation. See reason, the gwas_* columns and coverage.tsv.\n- complete with gwas_lead_retained = FALSE: the posterior rests on the GWAS proxy in gwas_best_proxy (r2 in gwas_best_proxy_r2); report as proxy-based.",
+ "- review_required: an evidence gate stopped the pair before inference (GWAS lead untested with no UKB r2 >= 0.8 proxy retained; QTL lead absent from the GWAS/UKB set with no panel-LD r2 >= 0.8 proxy retained; LD/z inconsistency s > max_s; or allele-switch candidates). Not evidence against colocalisation. See reason, the gwas_* columns and coverage.tsv.\n- complete with gwas_lead_retained = FALSE (or qtl_lead_retained = FALSE): the posterior rests on a proxy in gwas_best_proxy / qtl_best_proxy (r2 in gwas_best_proxy_r2 / qtl_best_proxy_r2); report as proxy-based.",
  "- unresolved: SuSiE found no credible set on one side. Not evidence for distinct variants.",
  "- failed: input or runtime error; see reason.",
  "", "Files: coloc_all.tsv (every pair), coloc_hits.tsv, coloc_hits_by_gene.tsv, review_required.tsv, coverage.tsv, loci_status.tsv, loci/<locus>/runs/<pair>/ (hub runner outputs incl. run.json)."]

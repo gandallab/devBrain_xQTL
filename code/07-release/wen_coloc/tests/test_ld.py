@@ -11,12 +11,12 @@ HERE = os.path.dirname(os.path.abspath(__file__)); TOOL = os.path.dirname(HERE)
 CFG = json.load(open(os.path.join(TOOL, 'wen_coloc_config.json')))
 PL = os.environ.get('WEN_COLOC_TEST_PLINK2', CFG['plink2'])
 src = open(os.path.join(TOOL, 'wen_coloc_locus.py')).read()
-fn = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == 'write_ld_imputed']
-assert len(fn) == 1, 'write_ld_imputed not found'
+fn = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name in ('write_ld_imputed', 'standardized_genotypes')]
+assert len(fn) == 2, 'write_ld_imputed / standardized_genotypes not found'
 def sh(cmd): return subprocess.run(cmd, shell=True, check=True, capture_output=True, text=True, executable='/bin/bash').stdout
 ns = dict(pd=pd, np=np, os=os, sh=sh, PL=PL)
 exec(compile(ast.Module(body=fn, type_ignores=[]), 'write_ld_imputed', 'exec'), ns)
-write_ld_imputed = ns['write_ld_imputed']
+write_ld_imputed = ns['write_ld_imputed']; standardized_genotypes = ns['standardized_genotypes']
 
 tmp = tempfile.mkdtemp(prefix='wen_coloc_ld_test_')
 rng = np.random.default_rng(11)
@@ -73,7 +73,16 @@ if np.abs(R - Rref).max() > 1e-6: fails.append(f'r differs from independent mean
 # pairwise-complete r on the same data is not guaranteed PSD (documents why the imputed form is used)
 pc = pd.DataFrame(np.where(miss[:, :40], np.nan, G[:, :40].astype(float)).T).corr(min_periods=5).fillna(0).to_numpy().copy()
 np.fill_diagonal(pc, 1); pc_min = np.linalg.eigvalsh(pc).min()
+# QTL-side proxy gate helper: r2 to a lead from standardized_genotypes() equals the squared mean-imputed r
+XA, ixA = standardized_genotypes(pf, ids, os.path.join(tmp, 'gt'), keep=keep)
+lead = ids[0]; r2_lead = np.array([float(XA[ixA[v]] @ XA[ixA[lead]]) ** 2 for v in ids])
+Xi = {v: k for k, v in enumerate(ids)}
+r2_ref = np.array([(X @ X.T)[Xi[v], Xi[lead]] ** 2 for v in ids]); r2_ref[Xi[lead]] = 1.0
+if np.abs(r2_lead - r2_ref).max() > 1e-5: fails.append(f'standardized_genotypes r2 to lead differs ({np.abs(r2_lead - r2_ref).max():.2g})')
+if abs(r2_lead[Xi[lead]] - 1) > 1e-5: fails.append('lead r2 to itself != 1')
+if np.abs(XA[ixA[ids[7]]]).max() > 0: fails.append('monomorphic variant row not zero')
 if fails:
     print('FAIL: ' + '; '.join(fails)); sys.exit(1)
 print(f'PASS: mean-imputed LD r PSD with 15% missing calls (min eigenvalue {ev.min():.2g}; pairwise-complete r {pc_min:.2g}), '
-      'unit diagonal, monomorphic-in-panel variant r = 0, counted allele by REF/ALT role for a strand-swapped palindrome pvar row')
+      'unit diagonal, monomorphic-in-panel variant r = 0, counted allele by REF/ALT role for a strand-swapped palindrome pvar row; '
+      'QTL proxy-gate r2-to-lead equals squared mean-imputed r')

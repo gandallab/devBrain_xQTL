@@ -50,11 +50,12 @@
   "min_info": 0.7,
   "max_ld_snps": 10000,
   "gwas_proxy_r2": 0.8,
+  "qtl_proxy_r2": 0.8,
   "feature_max_dist": 1000000,
   "max_locus_snps": 6000,
   "min_split_gap": 100000
  },
- "min_overlap_rationale": "Count-based overlap minimum (0.5) on the GWAS side only (min_overlap_traits = trait1): the share of the GWAS window's UKB-matched SNPs that the QTL panel also tested. Since release 2.0 the panels hold ALT-major SNVs too, but each ancestry panel still lacks some common EUR SNPs (indels with inverted strings, unliftable sites, QC differences). The QTL side is judged by evidence, not counts: from v1.2 the QTL trait table holds every tested variant, and the hub gate requires the QTL lead and >= 95% of its regional ABF mass to be among the variants shared with the GWAS. GWAS side: association_gate patch (GWAS lead, or a retained SNP with UKB r2 >= gwas_proxy_r2 to it).",
+ "min_overlap_rationale": "Count-based overlap minimum (0.5) on the GWAS side only (min_overlap_traits = trait1): the share of the GWAS window's UKB-matched SNPs that the QTL panel also tested. Since release 2.0 the panels hold ALT-major SNVs too, but each ancestry panel still lacks some common EUR SNPs (indels with inverted strings, unliftable sites, QC differences). The QTL side is judged by evidence, not counts: from v1.2 the QTL trait table holds every tested variant and the QTL side must retain its lead, or a shared SNP with r2 >= qtl_proxy_r2 to it in the panel's own QTL samples (association_gate trait2). GWAS side: the GWAS lead, or a retained SNP with UKB EUR r2 >= gwas_proxy_r2 to it (association_gate trait1). Decision 2026-12-01: with the hub default on the QTL side (lead + >= 95% of regional ABF mass shared), 84% of SCZ PGC3 pairs (28,742 of 34,345) stopped once the QTL table was no longer pre-filtered to GWAS/UKB variants: 66% of them shared the QTL lead but < 95% of its ABF mass, 33% had a QTL lead missing from the GWAS or UKB set (SNVs absent from the GWAS, indels).",
  "max_palindrome_maf": 0.4,
  "max_palindrome_af_diff": 0.1,
  "min_palindrome_flip_gap": 0.2,

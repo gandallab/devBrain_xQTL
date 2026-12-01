@@ -9,6 +9,8 @@ v1.2 (2026-11-30): the QTL trait table holds every coloc-usable tested variant o
 variants shared with the GWAS and UKB, so the runner's QTL lead / ABF-mass gate could not fail); the variant-overlap minimum
 applies to the GWAS side only (min_overlap_traits); QTL LD is mean-imputed Pearson r on the panel's samples; per-pair flags
 gwas_locus_lead_in_span, gwas_region_lead_in_ukb, qtl_lead_shared; per-row hits_r2_qtl_panel and low_cs_lead_r2.
+QTL-side proxy gate (qtl_proxy_r2, default 0.8): the QTL trait passes if its lead or a shared SNP with r2 >= 0.8 to it
+(in-sample LD of the panel's QTL samples) is retained, as the GWAS side does with UKB EUR LD (gwas_proxy_r2).
 Usage: wen_coloc_locus.py <run_dir> <locus_id>
 """
 import sys, os, json, subprocess, shutil, numpy as np, pandas as pd
@@ -89,6 +91,18 @@ def write_ld_imputed(pfile,ids,keys,chrs,poss,prefix,keep=None,id_alleles=None):
     for f in ('.traw','.ids','.log'):
         if os.path.exists(prefix+f): os.remove(prefix+f)
     return m, R
+def standardized_genotypes(pfile,ids,prefix,keep=None):
+    """Mean-imputed, centred, unit-norm allele-count rows (one per pvar ID; zero-variance rows = 0) for the QTL-side proxy gate:
+    r between two variants = dot product of their rows, the same r as write_ld_imputed. Allele orientation does not matter (r2)."""
+    pd.Series(ids).drop_duplicates().to_csv(f'{prefix}.ids',index=False,header=False)
+    kp=f'--keep {keep}' if keep else ''
+    sh(f'{PL} --pfile {pfile} {kp} --extract {prefix}.ids --export Av --threads 1 --memory 3000 --out {prefix}')
+    tw=pd.read_csv(f'{prefix}.traw',sep='\t'); X=tw.iloc[:,6:].to_numpy(dtype=np.float64)
+    mu=np.nanmean(X,axis=1,keepdims=True); X=np.where(np.isnan(X),mu,X)-mu
+    sd=np.sqrt((X**2).sum(1)); ok=sd>0; X[ok]/=sd[ok,None]; X[~ok]=0
+    for f in ('.traw','.ids','.log'):
+        if os.path.exists(prefix+f): os.remove(prefix+f)
+    return X.astype(np.float32),{k:i for i,k in enumerate(tw.SNP.values)}
 gm,GR=write_ld_imputed(CFG['ukb_ld_pfile'],g.uid.values,g.key.values,c,g.pos.astype(int).values,f'{LD}/ld_gwas_ukb')
 # r2 of every GWAS-trait SNP to the trait's lead (max |beta/se|, as the runner defines it), from the same UKB LD
 lead_i=int(np.argmax(np.abs(t1.beta.values/t1.se.values))); li=list(gm.snp.values).index(t1.snp.values[lead_i])
@@ -156,6 +170,9 @@ for r in P.itertuples():
     qv=q[q.shared].drop_duplicates('key'); wid=qv.snp.str.split(':',expand=True)       # Wen ID = chr:pos:REF(hg38):ALT
     wm,_=write_ld_imputed(f"{REL}/00_restricted/ld_genotypes/{r.genotype_panel}",qv.snp.values,qv.key.values,c,qv.pos.astype(int).values,
                           f'{LD}/ld_{tag}',keep=f"{REL}/{r.sample_list}",id_alleles=dict(zip(qv.snp,zip(wid[2],wid[3]))))
+    if D.get('qtl_proxy_r2'):   # QTL-side proxy gate: r2 of every trait2 SNP to the trait2 lead, in this panel's own QTL samples
+        qa=q.drop_duplicates('key'); key2wid=dict(zip(qa.key,qa.snp))
+        XA,ixA=standardized_genotypes(f"{REL}/00_restricted/ld_genotypes/{r.genotype_panel}",qa.snp.values,f'{LD}/gt_{tag}',keep=f"{REL}/{r.sample_list}")
     for f in sel:
         sub=q[q.feature_id==f].drop_duplicates('key')
         # per-pair region = locus window intersected with this feature's tested cis SNPs (all of them), so the runner's
@@ -184,10 +201,19 @@ for r in P.itertuples():
                                        '(plink2 --export Av --keep; counted allele by REF/ALT role, alleles from the GRCh38 ID)'}}}
         pid=f'{tag}__{f.replace(":","_")}'
         if D.get('gwas_proxy_r2'): cfgp['association_gate']={'trait1':{'proxy_r2_file':pf_,'min_proxy_r2':D['gwas_proxy_r2']}}
+        zq=np.abs(sub_r.beta.values/sub_r.se.values); qli=int(np.nanargmax(zq)) if len(sub_r) else None   # the runner's trait2 lead
+        if D.get('qtl_proxy_r2') and qli is not None:
+            li_=ixA.get(key2wid.get(sub_r.key.values[qli]))
+            rows_=[ixA.get(key2wid.get(k)) for k in sub_r.key.values]
+            r2q=np.array([float(XA[j]@XA[li_])**2 if (j is not None and li_ is not None) else 0.0 for j in rows_])
+            r2q=np.clip(r2q,0,1); r2q[qli]=1.0
+            qf_=f'{LD}/qtl_lead_r2_{pid}.tsv'
+            pd.DataFrame({'snp':sub_r.key.values,'r2':np.round(r2q,8)}).drop_duplicates('snp').to_csv(qf_,sep='\t',index=False)
+            cfgp.setdefault('association_gate',{})['trait2']={'proxy_r2_file':qf_,'min_proxy_r2':D['qtl_proxy_r2']}
         cfgp['verified_palindromes']=f'{LD}/verified_palindromes.txt'   # GWAS: UKB-frequency checked; Wen: hg38-FASTA REF (all coloc_usable)
         json.dump(cfgp,open(f'{LD}/cfg_{pid}.json','w'),indent=1)
         rl,rl_ukb=gwas_region_lead(rs_,re_)
-        qlead=sub_r.loc[sub_r.p_value.idxmin()] if len(sub_r) else None
+        qlead=sub_r.iloc[qli] if qli is not None else None   # same lead as the runner (max |beta/se| in the pair span)
         pairs.append(dict(pair=pid,panel=tag,feature_id=f,gene_symbol=sub.gene_symbol.iloc[0],ensg=sub.ensg.iloc[0],qtl_min_p_window=float(mp[f]),
                           region_start=rs_,region_end=re_,gwas_locus_lead_in_span=bool(rs_<=lead<=re_),
                           gwas_region_lead=rl,gwas_region_lead_in_ukb=rl_ukb,

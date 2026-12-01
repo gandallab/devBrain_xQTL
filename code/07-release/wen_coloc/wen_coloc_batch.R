@@ -31,6 +31,9 @@ for (i in seq_len(nrow(pairs))) {
                      gwas_best_proxy_r2 = rec$qc$association$trait1$best_retained_proxy_r2 %||% NA,
                      gwas_abf_mass_retained = rec$qc$association$trait1$abf_mass_retained %||% NA,
                      qtl_abf_mass_retained = rec$qc$association$trait2$abf_mass_retained %||% NA,
+                     qtl_gate = rec$qc$association$trait2$gate %||% NA,
+                     qtl_best_proxy = rec$qc$association$trait2$best_retained_proxy %||% NA,
+                     qtl_best_proxy_r2 = rec$qc$association$trait2$best_retained_proxy_r2 %||% NA,
                      verified_palindromes_kept = rec$qc$verified_palindromes_kept %||% NA,
                      seconds = round(as.numeric(difftime(Sys.time(), t0, units = "secs")), 1), stringsAsFactors = FALSE)
   sf <- file.path(p$out, "summary.tsv")
