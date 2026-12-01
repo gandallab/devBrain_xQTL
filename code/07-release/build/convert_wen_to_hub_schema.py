@@ -8,7 +8,8 @@ Output columns (union of the hub colocalization-runner trait contract and the hu
 chrom/pos = GRCh38. snp = chrom:pos:REF:ALT (GRCh38 reference orientation).
 effect_allele = the allele whose dosage the slope counts (the hg19 QTL VCF ALT), written on the GRCh38 + strand.
 beta and p_value are the original FastQTL strings; z = sign(beta) * Phi^-1(1 - max(p, 1e-300)/2); se = |beta / z|
-(a normal-equivalent SE, not the OLS SE: they differ by up to ~25% in the smallest panels at P < 1e-20).
+(a normal-equivalent SE, not the regression SE: with 100 residual df, as in the smallest panels, it is larger by 5%, 12%, 27%
+and 68% at P = 1e-5, 1e-10, 1e-20 and 1e-40; with 600 df by < 4% up to P = 1e-20).
 maf = minor-allele frequency in this panel's own QTL samples (not EAF).
 coloc_usable = FALSE for indels whose REF/ALT strings were inverted by the 2022 liftover, for rows with no
 finite SE, and for tables without a signed effect (sex-specific sQTL).
