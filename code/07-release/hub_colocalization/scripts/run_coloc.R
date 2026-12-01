@@ -65,9 +65,16 @@ run_coloc <- function(config_path, out) {
     min_overlap <- number(cfg$min_overlap %or% 0.8, "min_overlap", high = 1)
     min_association_coverage <- number(cfg$min_association_coverage %or% 0.95,
                                        "min_association_coverage", high = 1)
+    # Opt-in: apply the variant-overlap minimum only to the listed traits (default both). A caller that passes a
+    # trait's full regional table (e.g. every tested QTL variant, including ones absent from the other trait) can
+    # exempt that trait from the count-based overlap check; its lead + ABF-mass gate still decides coverage.
+    overlap_traits <- cfg$min_overlap_traits %or% c("trait1", "trait2")
+    need(is.character(overlap_traits) && length(overlap_traits) >= 1L && !anyDuplicated(overlap_traits) &&
+           all(overlap_traits %in% c("trait1", "trait2")), "min_overlap_traits must name trait1 and/or trait2")
     record$config <- cfg
     record$parameters <- list(p1 = p1, p2 = p2, p12 = p12, p12_grid = grid,
                               h4_threshold = threshold, min_snps = min_snps, min_overlap = min_overlap,
+                              min_overlap_traits = overlap_traits,
                               min_association_coverage = min_association_coverage)
     input_path <- function(path, label) {
       need(scalar_text(path), paste("Missing input path:", label))
@@ -187,7 +194,8 @@ run_coloc <- function(config_path, out) {
       record$qc$fraction_trait1 <<- nrow(x) / a$region
       record$qc$fraction_trait2 <<- nrow(x) / b$region
       need(nrow(x) >= min_snps, "Too few shared variants after QC")
-      need(min(record$qc$fraction_trait1, record$qc$fraction_trait2) >= min_overlap,
+      overlap <- c(trait1 = record$qc$fraction_trait1, trait2 = record$qc$fraction_trait2)[overlap_traits]
+      need(min(overlap) >= min_overlap,
            "Insufficient regional variant overlap; inspect missing variants before changing min_overlap")
       need(nrow(x) * max(p1, p2) < 1, "Region too large for configured per-SNP priors")
       coverage <- lapply(names(profiles), function(label) {

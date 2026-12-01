@@ -4,7 +4,8 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 CFG=$HERE/wen_coloc_config.json
-PY=$(python3 -c "import json;print(json.load(open('$CFG'))['python'])" 2>/dev/null || echo "$HERE/../env/bin/python")
+PY=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["python"])' "$CFG" 2>/dev/null || echo "$HERE/../env/bin/python")
+q(){ printf '%q' "$1"; }   # shell-quote one value for the generated command strings below
 usage(){ cat <<EOF
 Usage: wen_coloc --gwas FILE --build GRCh37|GRCh38 --type cc|quant --N N [--s CASE_FRACTION] --out DIR [options]
 Required:
@@ -35,27 +36,38 @@ while [ $# -gt 0 ]; do case $1 in
 [ "$TYPE" != cc ] || [ -n "$S" ] || { echo "--s is required for --type cc"; exit 1; }
 [ ! -e "$OUT" ] || [ -z "$(ls -A "$OUT")" ] || { echo "--out must be a new or empty directory"; exit 1; }
 mkdir -p "$OUT/logs"; OUT=$(readlink -f "$OUT")
-"$PY" - "$OUT" <<EOF
+"$PY" - "$OUT" "$GWAS" "$BUILD" "$TYPE" "$N" "$PANELS" "$S" "$SDY" "$FP" "$WIN" <<'EOF'
 import json,sys
+out,gwas,build,typ,n,panels,s,sdy,fp,win=sys.argv[1:11]
 o={'overrides':{}}
-o.update(gwas="$GWAS",build="$BUILD",type="$TYPE",N=float("$N"),panels="$PANELS",gwas_source="$GWAS (user-supplied)")
-if "$S": o['s']=float("$S")
-if "$SDY": o['sdY']=float("$SDY")
-if "$FP": o['overrides']['feature_min_p']=float("$FP")
-if "$WIN": o['overrides']['window']=int("$WIN")
-json.dump(o,open(sys.argv[1]+'/run_settings.json','w'),indent=1)
+o.update(gwas=gwas,build=build,type=typ,N=float(n),panels=panels,gwas_source=gwas+' (user-supplied)')
+if s: o['s']=float(s)
+if sdy: o['sdY']=float(sdy)
+if fp: o['overrides']['feature_min_p']=float(fp)
+if win: o['overrides']['window']=int(win)
+json.dump(o,open(out+'/run_settings.json','w'),indent=1)
 EOF
-PREP_ARGS="--gwas $GWAS --out $OUT --build $BUILD --type $TYPE --N $N ${S:+--s $S} ${SDY:+--sdY $SDY} ${LOCI:+--loci $LOCI} ${MAP:+--map $MAP} ${WIN:+--window $WIN}"
-BGZ=$("$PY" -c "import json;print(json.load(open('$CFG'))['bgzip'])"); TBX=$("$PY" -c "import json;print(json.load(open('$CFG'))['tabix'])")
-STAGE1="$PY $HERE/wen_coloc_prep.py $PREP_ARGS && gzip -dc $OUT/gwas.GRCh38.tsv.gz | $BGZ -c > $OUT/gwas.GRCh38.tsv.bgz && $TBX -f -s 1 -b 2 -e 2 -S 1 $OUT/gwas.GRCh38.tsv.bgz && rm $OUT/gwas.GRCh38.tsv.gz"
+PREP_ARGS="--gwas $(q "$GWAS") --out $(q "$OUT") --build $(q "$BUILD") --type $(q "$TYPE") --N $(q "$N")"
+[ -z "$S" ] || PREP_ARGS+=" --s $(q "$S")"
+[ -z "$SDY" ] || PREP_ARGS+=" --sdY $(q "$SDY")"
+[ -z "$LOCI" ] || PREP_ARGS+=" --loci $(q "$LOCI")"
+[ -z "$MAP" ] || PREP_ARGS+=" --map $(q "$MAP")"
+[ -z "$WIN" ] || PREP_ARGS+=" --window $(q "$WIN")"
+BGZ=$("$PY" -c 'import json,sys;print(json.load(open(sys.argv[1]))["bgzip"])' "$CFG"); TBX=$("$PY" -c 'import json,sys;print(json.load(open(sys.argv[1]))["tabix"])' "$CFG")
+G38=$(q "$OUT/gwas.GRCh38.tsv.gz"); B38=$(q "$OUT/gwas.GRCh38.tsv.bgz")
+STAGE1="$(q "$PY") $(q "$HERE/wen_coloc_prep.py") $PREP_ARGS && gzip -dc $G38 | $(q "$BGZ") -c > $B38 && $(q "$TBX") -f -s 1 -b 2 -e 2 -S 1 $B38 && rm $G38"
 if [ $LOCAL = 1 ]; then
   bash -c "$STAGE1"
-  for L in $(tail -n +2 $OUT/loci.tsv | cut -f1); do "$PY" $HERE/wen_coloc_locus.py $OUT $L > $OUT/logs/$L.log 2>&1 || echo "locus $L failed (see logs/$L.log)"; done
-  "$PY" $HERE/wen_coloc_aggregate.py $OUT; exit 0
+  rc=0
+  while IFS= read -r L; do
+    "$PY" "$HERE/wen_coloc_locus.py" "$OUT" "$L" > "$OUT/logs/$L.log" 2>&1 || { echo "locus $L failed (see logs/$L.log)"; rc=1; }
+  done < <(tail -n +2 "$OUT/loci.tsv" | cut -f1)
+  "$PY" "$HERE/wen_coloc_aggregate.py" "$OUT" || rc=1
+  exit $rc
 fi
 export SLURM_CONF=${SLURM_CONF:-/cm/shared/apps/slurm/var/etc/slurm/slurm.conf}
 SB=${SBATCH:-/cm/shared/apps/slurm/current/bin/sbatch}
-cat > $OUT/logs/stage1.sbatch <<EOF
+cat > "$OUT/logs/stage1.sbatch" <<EOF
 #!/bin/bash
 #SBATCH --job-name=wen_coloc_prep
 #SBATCH --account=$ACC
@@ -67,10 +79,10 @@ cat > $OUT/logs/stage1.sbatch <<EOF
 set -euo pipefail
 export SLURM_CONF=$SLURM_CONF OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 $STAGE1
-NL=\$(( \$(wc -l < $OUT/loci.tsv) - 1 ))
-if [ \$NL -lt 1 ]; then "$PY" $HERE/wen_coloc_aggregate.py $OUT; exit 0; fi
-bash $HERE/wen_coloc_submit_loci.sh $OUT $HERE $ACC $PART "$PY" $SB
+NL=\$(( \$(wc -l < $(q "$OUT/loci.tsv")) - 1 ))
+if [ \$NL -lt 1 ]; then $(q "$PY") $(q "$HERE/wen_coloc_aggregate.py") $(q "$OUT"); exit 0; fi
+bash $(q "$HERE/wen_coloc_submit_loci.sh") $(q "$OUT") $(q "$HERE") $(q "$ACC") $(q "$PART") $(q "$PY") $(q "$SB")
 EOF
-JID=$($SB --parsable $OUT/logs/stage1.sbatch)
+JID=$("$SB" --parsable "$OUT/logs/stage1.sbatch")
 echo "wen_coloc: submitted prep job $JID. It will submit one job per locus and a final report job."
 echo "Results: $OUT/run_report.md, $OUT/coloc_hits.tsv, $OUT/coloc_all.tsv (when all jobs finish). Monitor: squeue -u \$USER"

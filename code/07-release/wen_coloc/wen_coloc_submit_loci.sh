@@ -17,10 +17,10 @@ DEP=""
 for tier in "8G:12:00:00:$T8" "10G:36:00:00:$T10" "16G:48:00:00:$T16" "24G:48:00:00:$T24"; do
   mem=${tier%%:*}; rest=${tier#*:}; tl=${rest%:*}; list=${rest##*:}
   [ -n "$list" ] || continue
-  J=$($SB --parsable --job-name=wen_coloc_loci --account=$ACC --partition=$PART --cpus-per-task=1 --mem=$mem --time=$tl \
-       --array=$list --output=$OUT/logs/locus_%a.log $HERE/wen_coloc_locus_task.sh $OUT $HERE)
+  J=$("$SB" --parsable --job-name=wen_coloc_loci --account="$ACC" --partition="$PART" --cpus-per-task=1 --mem="$mem" --time="$tl" \
+       --array="$list" --output="$OUT/logs/locus_%a.log" "$HERE/wen_coloc_locus_task.sh" "$OUT" "$HERE")
   echo "submitted locus array $J (mem $mem): $(echo $list | tr ',' '\n' | wc -l | tr -d ' ') loci"
   DEP="${DEP:+$DEP:}$J"
 done
-$SB --job-name=wen_coloc_report --account=$ACC --partition=$PART --cpus-per-task=1 --mem=4G --time=01:00:00 \
-    --dependency=afterany:$DEP --output=$OUT/logs/stage3_%j.log --wrap="$PY $HERE/wen_coloc_aggregate.py $OUT" >/dev/null
+"$SB" --job-name=wen_coloc_report --account="$ACC" --partition="$PART" --cpus-per-task=1 --mem=4G --time=01:00:00 \
+    --dependency=afterany:"$DEP" --output="$OUT/logs/stage3_%j.log" --wrap="$(printf '%q ' "$PY" "$HERE/wen_coloc_aggregate.py" "$OUT")" >/dev/null

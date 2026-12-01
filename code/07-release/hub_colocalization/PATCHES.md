@@ -1,7 +1,7 @@
 # Local patches on top of the pinned hub commit (see HUB_COMMIT)
 
 ## Patch 1: `verified_palindromes` (opt-in config key) in scripts/run_coloc.R, added 2026-11-25.
-Regression test: tests/test_verified_palindromes.R. Diff of both patches: PATCH_hub.diff.
+Regression test: tests/test_verified_palindromes.R. Diff of all patches against the pinned hub commit: PATCH_hub.diff.
 
 - Default behaviour is unchanged: without the key, every A/T and C/G SNP is dropped (`drop_palindromic`).
 - With `"verified_palindromes": "<file of SNP IDs, one per line>"`, palindromic SNPs listed in the file are
@@ -26,4 +26,17 @@ Regression test: tests/test_verified_palindromes.R. Diff of both patches: PATCH_
   (44% with an untested GWAS lead, the rest with 60-94% of GWAS ABF weight retained) and only 36 of 136 loci gave any posterior.
 - Regression test: tests/test_association_gate.R. All original hub tests pass with both patches.
 
-Upstream: both patches are proposed to mgandal/AgentIc-bioskills (branch coloc-verified-palindromes); replace this copy when merged.
+Upstream: patches 1-2 were proposed to mgandal/AgentIc-bioskills (branch coloc-verified-palindromes); replace this copy when merged.
+
+## Patch 3: `min_overlap_traits` (opt-in config key), added 2026-11-30
+
+- Default unchanged: the count-based overlap minimum applies to both traits (`min(fraction_trait1, fraction_trait2) >= min_overlap`).
+- With `"min_overlap_traits": ["trait1"]` the minimum applies to trait1 only. `fraction_trait2` is still computed and recorded in
+  run.json, and `parameters.min_overlap_traits` records the setting.
+- Why: wen_coloc v1.2 passes the QTL trait's full regional table (every coloc-usable tested variant, including indels and
+  variants absent from the GWAS or the UKB EUR LD panel) so that the runner's trait2 lead + ABF-mass gate can see a QTL lead the
+  GWAS does not carry. v1.1 pre-filtered trait2 to GWAS-and-UKB variants, which made that gate unable to fail. With the full
+  table, the trait2 variant fraction measures ancestry/panel differences rather than lost evidence, so the evidence gate, not the
+  count, decides for trait2.
+- Regression test: tests/test_overlap_traits.R (default unchanged; trait1-only overlap; absent trait2 lead -> review_required;
+  the same pair with trait2 pre-filtered passes, reproducing the v1.1 defect; invalid value rejected). All original hub tests pass.

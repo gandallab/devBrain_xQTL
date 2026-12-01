@@ -75,7 +75,10 @@ def lift(c,p):  # 1-based
 it=pd.read_csv(f'{LV}/all.introns.tested.tsv',sep='\t',header=None,names=['feature_id','gene_id'])
 sp=it.feature_id.str.split(':',expand=True); it['chr_hg19']=sp[0]; it['start_hg19']=sp[1].astype(int); it['end_hg19']=sp[2].astype(int); it['cluster']=sp[0]+':'+sp[3]
 L1=[lift(c,p) for c,p in zip(it.chr_hg19,it.start_hg19)]; L2=[lift(c,p) for c,p in zip(it.chr_hg19,it.end_hg19)]
-it['chr_hg38']=[a[0] if a[0]==b[0] else None for a,b in zip(L1,L2)]; it['start_hg38']=[a[1] for a in L1]; it['end_hg38']=[b[1] for b in L2]
+it['chr_hg38']=[a[0] if a[0]==b[0] else None for a,b in zip(L1,L2)]
+# minus-strand chain blocks map start/end in reverse order: keep start <= end (release 2.1)
+it['start_hg38']=[min(a[1],b[1]) if a[1] is not None and b[1] is not None else a[1] for a,b in zip(L1,L2)]
+it['end_hg38']=[max(a[1],b[1]) if a[1] is not None and b[1] is not None else b[1] for a,b in zip(L1,L2)]
 it['lift_ok']=it.chr_hg38.notna()&(it.start_hg38.notna())&(it.end_hg38.notna())&((it.end_hg38-it.start_hg38-(it.end_hg19-it.start_hg19)).abs()<1000)
 cl=pd.read_csv(f'{LV}/leafcutter_clusters_to_genes.txt',sep='\t'); cl['cluster']=cl.clu.str.replace('^chr','',regex=True)
 it=it.merge(cl[['cluster','genes','names']].rename(columns={'genes':'cluster_gene_ids_v33lift37','names':'cluster_gene_names'}),on='cluster',how='left')

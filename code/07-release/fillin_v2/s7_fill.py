@@ -24,7 +24,7 @@ def flush():
     pids,sids,dists,ps,bs=zip(*buf)
     pv=np.array(ps,float); bv=np.array(bs,float)
     with np.errstate(divide='ignore',invalid='ignore'):
-        z=np.sign(bv)*norm.isf(pv/2); se=np.abs(bv/z)
+        z=np.sign(bv)*norm.isf(np.clip(pv,1e-300,None)/2); se=np.abs(bv/z)   # P underflow guard (no P == 0 in the 2.0 build)
     fin=np.isfinite(se)&(se>0)
     se_s=np.where(fin,np.char.mod('%.6g',np.where(fin,se,0)),'NA'); z_s=np.where(np.isfinite(z),np.char.mod('%.5g',np.where(np.isfinite(z),z,0)),'NA')
     lines=[]

@@ -2,7 +2,7 @@
 """wen_coloc_aggregate.py - stage 3 of wen_coloc: collect every locus x panel x feature result into one report."""
 import sys, os, json, glob, pandas as pd, numpy as np
 run=sys.argv[1]; RUN=json.load(open(f'{run}/run_settings.json')); here=os.path.dirname(os.path.abspath(__file__))
-CFG=json.load(open(f'{here}/wen_coloc_config.json')); D={**CFG['defaults'],**RUN.get('overrides',{})}
+CFG=json.load(open(os.environ.get('WEN_COLOC_CONFIG') or f'{here}/wen_coloc_config.json')); D={**CFG['defaults'],**RUN.get('overrides',{})}
 loci=pd.read_csv(f'{run}/loci.tsv',sep='\t',dtype={'chr':str})
 R=[];C=[];S=[]
 for lid in loci.locus.astype(str):   # locus ids come from loci.tsv (user loci may have any name)
@@ -18,7 +18,8 @@ if len(res):
     for c in ['nsnps','hit1','hit2','idx1','idx2','PP.H0.abf','PP.H1.abf','PP.H2.abf','PP.H3.abf','PP.H4.abf','p12_pass_range']:
         if c not in res: res[c]=np.nan   # fixed schema even when no pair reached inference
     res=res.merge(loci[['locus','chr','lead_pos']+[c for c in ['lead_rsid','lead_p'] if c in loci]],on='locus',how='left')
-    first=['locus','chr','lead_pos','lead_rsid','lead_p','panel','feature_id','gene_symbol','ensg','status','PP.H4.abf','PP.H3.abf','hit1','hit2','hits_r2_ukb','p12_pass_range','qtl_min_p_window']
+    first=['locus','chr','lead_pos','lead_rsid','lead_p','panel','feature_id','gene_symbol','ensg','status','PP.H4.abf','PP.H3.abf','hit1','hit2',
+           'hits_r2_ukb','hits_r2_qtl_panel','low_cs_lead_r2','p12_pass_range','gwas_locus_lead_in_span','gwas_region_lead_in_ukb','qtl_lead_shared','qtl_min_p_window']
     res=res[[c for c in first if c in res]+[c for c in res if c not in first]]
     res.to_csv(f'{run}/coloc_all.tsv',sep='\t',index=False)
     hits=res[(res.status=='complete')&(res['PP.H4.abf']>=D['h4_threshold'])].sort_values('PP.H4.abf',ascending=False)
@@ -26,10 +27,16 @@ if len(res):
     res[res.status=='review_required'].to_csv(f'{run}/review_required.tsv',sep='\t',index=False)
     if len(hits):   # one row per locus x gene with a hit; overlapping loci (v1.1 split loci) can repeat a gene
         ov=dict(zip(loci.locus,loci['overlaps_loci'])) if 'overlaps_loci' in loci else {}
-        gs=hits.groupby(['locus','gene_symbol']).agg(chr=('chr','first'),lead_rsid=('lead_rsid','first'),lead_p=('lead_p','first'),
+        # features without a gene annotation (some LeafCutter introns) are kept, labelled by their feature ID
+        hg=hits.assign(gene_symbol=hits.gene_symbol.where(hits.gene_symbol.notna(),hits.feature_id))
+        agg=dict(chr=('chr','first'),lead_rsid=('lead_rsid','first'),lead_p=('lead_p','first'),
             panels=('panel',lambda x: ','.join(sorted(set(x)))),max_PP_H4=('PP.H4.abf','max'),
-            proxy_only=('gwas_lead_retained',lambda x: not x.astype(str).str.upper().eq('TRUE').any()),
-            max_hits_r2_ukb=('hits_r2_ukb','max') if 'hits_r2_ukb' in hits else ('PP.H4.abf','size')).reset_index()
+            proxy_only=('gwas_lead_retained',lambda x: not x.astype(str).str.upper().eq('TRUE').any()))
+        if 'hits_r2_ukb' in hg: agg['max_hits_r2_ukb']=('hits_r2_ukb','max')
+        if 'hits_r2_qtl_panel' in hg: agg['max_hits_r2_qtl_panel']=('hits_r2_qtl_panel','max')
+        if 'low_cs_lead_r2' in hg: agg['all_low_cs_lead_r2']=('low_cs_lead_r2',lambda x: x.astype(str).str.upper().eq('TRUE').all())
+        if 'gwas_locus_lead_in_span' in hg: agg['locus_lead_outside_span']=('gwas_locus_lead_in_span',lambda x: not x.astype(str).str.upper().eq('TRUE').any())
+        gs=hg.groupby(['locus','gene_symbol'],dropna=False).agg(**agg).reset_index()
         gs['overlaps_loci']=gs.locus.map(ov).fillna('')
         gs.sort_values(['locus','max_PP_H4'],ascending=[True,False]).to_csv(f'{run}/coloc_hits_by_gene.tsv',sep='\t',index=False)
 else: hits=pd.DataFrame()
@@ -39,15 +46,21 @@ def cnt(x): return x.value_counts().to_dict() if len(x) else {}
 pairs_status=cnt(res.drop_duplicates(['locus','pair']).status) if len(res) else {}
 lines=[f"# wen_coloc run report", "",
  f"GWAS: {RUN['gwas']} ({RUN['build']}, type {RUN['type']}, N {RUN['N']}{', s '+str(RUN['s']) if RUN.get('s') else ''})",
- f"Method: SuSiE-coloc through the pinned hub colocalization runner (commit {CFG['hub_commit'][:12]}); GWAS LD = UKB EUR 20k (GRCh38); QTL LD = in-sample Wen genotypes of each panel's QTL samples.",
+ f"Method: SuSiE-coloc through the pinned hub colocalization runner (commit {CFG['hub_commit'][:12]}, opt-in patches in hub_colocalization/PATCHES.md); GWAS LD = UKB EUR 20k (GRCh38); QTL LD = in-sample Wen genotypes of each panel's QTL samples (mean-imputed r). wen_coloc {CFG.get('version','')}: each QTL trait table holds every coloc-usable tested variant of the feature, so a QTL lead the GWAS lacks stops the pair (review_required); the variant-overlap minimum ({D['min_overlap']}) applies to {', '.join(D.get('min_overlap_traits',['trait1','trait2']))}.",
  f"Priors p1={D['p1']} p2={D['p2']} p12={D['p12']}; H4 threshold {D['h4_threshold']}; loci = all P < {D['lead_p']} GWAS SNPs grouped when within {2*D['window']} bp, window = first to last significant SNP +-{D['window']} bp (split above {D.get('max_locus_snps','-')} SNPs); each pair is restricted to the window part covered by the feature's cis SNPs; features with min P < {D['feature_min_p']} in the window and TSS/intron start within {D.get('feature_max_dist',D['window'])} bp of a significant SNP.",
  "", "## Palindromic SNPs (A/T, C/G)",
  (lambda pr: f"- GWAS palindromes in UKB: {pr.get('palindromic_in_ukb',0)}; strand-verified and kept: {pr.get('palindromic_verified',0)}; dropped (MAF >= 0.4): {pr.get('palindromic_maf_too_high',0)}; dropped (frequency discordant with UKB EUR): {pr.get('palindromic_freq_discordant',0)}"+(f"\n- WARNING: {pr['note']}" if pr.get('note') else ''))(json.load(open(f'{run}/prep_report.json')).get('palindromes',{})),
  "", "## Summary",
  f"- Loci: {len(loci)} ({cnt(st.status) if len(st) else {}})",
  f"- Locus x panel x feature pairs tested: {len(res.drop_duplicates(['locus','pair'])) if len(res) else 0}; status: {pairs_status}",
- f"- Credible-set pairs with PP.H4 >= {D['h4_threshold']}: {len(hits)} ({hits.drop_duplicates(['locus','gene_symbol']).shape[0] if len(hits) else 0} locus-gene combinations)",
+ f"- Credible-set pairs with PP.H4 >= {D['h4_threshold']}: {len(hits)} ({hits.assign(g=hits.gene_symbol.fillna(hits.feature_id)).drop_duplicates(['locus','g']).shape[0] if len(hits) else 0} locus-gene combinations)",
  ]
+if len(hits):
+    flag=lambda col: int(hits[col].astype(str).str.upper().eq('TRUE').sum()) if col in hits else 0
+    nflag=lambda col: int(hits[col].astype(str).str.upper().eq('FALSE').sum()) if col in hits else 0
+    lines+=[f"- Of these: credible-set leads weakly linked (r2 < 0.5 in UKB EUR or in the QTL panel; low_cs_lead_r2): {flag('low_cs_lead_r2')}; "
+            f"locus GWAS lead outside the pair's span (gwas_locus_lead_in_span = FALSE): {nflag('gwas_locus_lead_in_span')}; "
+            f"regional GWAS lead absent from UKB EUR 20k (gwas_region_lead_in_ukb = FALSE): {nflag('gwas_region_lead_in_ukb')}"]
 if len(cov):
     lt=cov.groupby('panel').lead_tested_in_panel.mean().round(3)
     lines+=["", "## GWAS lead coverage", "Fraction of loci whose GWAS lead variant is tested in each panel (the rest can only colocalise through an r2 >= 0.8 UKB proxy; with none, the pair is review_required):", ""]

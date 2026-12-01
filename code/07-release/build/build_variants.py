@@ -89,7 +89,9 @@ V['effect_allele']=np.where(V.match.isin(['same','lifted_chain']),V.alt,np.where
 V['other_allele']=np.where(V.match.isin(['same','lifted_chain']),V.ref,np.where(V.match=='swapped',V.alt,None))
 V['snp']=np.where(ok,V.chr+':'+V.pos_hg38.astype(str)+':'+V.ref.fillna('')+':'+V.alt.fillna(''),None)
 V['is_indel']=(V.ref_hg19.str.len()!=1)|(V.alt_hg19.str.len()!=1)
-V['indel_alleles_inverted']=V.match.eq('swapped')
+V['indel_alleles_inverted']=V.match.eq('swapped')&V.is_indel   # release 2.1: SNVs are never flagged (5,882 were in 1.x/2.0)
+# NOTE (release 2.1): 'swapped' palindromic SNVs on a minus-strand GRCh37->GRCh38 mapping are not true swaps; their effect/other labels
+# below are inverted (hg19 ALT is the GRCh38 ALT). They are coloc_usable = FALSE; listed in 02-annotation/palindromic_swapped_snvs.tsv.gz.
 V['strand_flip_hg19_to_hg38']=V.strand.eq(1)|V.strand.astype(str).isin(['-','1','True'])
 V['rsid']=np.where(V.sid.str.startswith('rs'),V.sid,'')
 V['alt_af_genotype_panel']=V[f'af_{g}']

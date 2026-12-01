@@ -7,7 +7,7 @@ Column detection is by common header names (lab shared/GWAS 01-reheadered files,
 GWAS-SSF, regenie/SAIGE-style). Use --map to override, e.g. --map beta=LOG_OR,se=SE_LOGOR.
 """
 import argparse, gzip, json, os, re, sys, bisect, numpy as np, pandas as pd
-CFG=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'wen_coloc_config.json')))
+CFG=json.load(open(os.environ.get('WEN_COLOC_CONFIG') or os.path.join(os.path.dirname(os.path.abspath(__file__)),'wen_coloc_config.json')))
 ap=argparse.ArgumentParser()
 ap.add_argument('--gwas',required=True); ap.add_argument('--out',required=True)
 ap.add_argument('--build',required=True,choices=['GRCh37','GRCh38'])
@@ -27,7 +27,8 @@ ALIASES={
  'se':['se','stderr','standard_error','se_beta','sebeta','se_logor'],
  'z':['z','zscore','z_score','zstat','stat'],
  'p':['p','pval','p_value','pvalue','p-value','p.value','p_bolt_lmm','p_bolt_lmm_inf','log10p'],
- 'eaf':['eaf','freq','frq','af','a1freq','effect_allele_frequency','freq1','af_alt','a1_freq','maf'],
+ 'eaf':['eaf','freq','frq','af','a1freq','effect_allele_frequency','freq1','af_alt','a1_freq'],
+ 'maf':['maf','minor_allele_frequency'],   # used only for the --min-maf filter, never for palindrome strand checks
  'info':['info','imputation','impinfo','r2','minimac_r2','rsq'],
  'n':['n','neff','n_total','sample_size','nobs','totaln','n_eff','neff_half']}
 def read_any(path):
@@ -62,11 +63,15 @@ if 'beta' in col: g['beta']=pd.to_numeric(d[col['beta']],errors='coerce')
 elif 'or' in col: g['beta']=np.log(pd.to_numeric(d[col['or']],errors='coerce')); rep['effect_from']='log(OR)'
 if 'se' in col: g['se']=pd.to_numeric(d[col['se']],errors='coerce')
 pcol=col.get('p'); p=pd.to_numeric(d[pcol],errors='coerce') if pcol else None
-if pcol and pcol.lower()=='log10p': p=10**(-p)
+if pcol and 'log' in pcol.lower():
+    # log-scale P column: -log10(P) (positive) or log10(P) (negative); decide from the sign of the values, not the name
+    neg=bool(np.nanmedian(p.values)<0); p=10**p if neg else 10**(-p); rep['p_from']='log10(P)' if neg else '-log10(P)'
 if 'se' not in g:
     if 'z' in col and 'beta' in g: g['se']=g.beta/pd.to_numeric(d[col['z']],errors='coerce')
     elif p is not None and 'beta' in g:
-        from scipy.stats import norm; g['se']=np.abs(g.beta/norm.isf(p/2)); rep['se_from']='beta and P'
+        # P of 0 (float underflow) would give se = 0 and silently drop the strongest SNPs: clamp at 1e-300 and count
+        from scipy.stats import norm; pc_=p.clip(lower=1e-300); rep['p_clamped_1e-300']=int((p<1e-300).sum())
+        g['se']=np.abs(g.beta/norm.isf(pc_/2)); rep['se_from']='beta and P'
     else: sys.exit('Need SE, or Z, or P together with BETA/OR')
 g['se']=g.se.abs(); g['p']=p if p is not None else np.nan
 if 'eaf' in col: g['eaf']=pd.to_numeric(d[col['eaf']],errors='coerce')
@@ -115,20 +120,38 @@ ukb=ukb.drop_duplicates('key',keep=False); ukb=ukb[~ukb.uid.duplicated(keep=Fals
 g=g.merge(ukb[['key','uid','uref','ualt']],on='key',how='left'); g['in_ukb']=g.uid.notna()
 rep['rows_in_ukb_ld']=int(g.in_ukb.sum())
 if 'eaf' in g: g['maf']=np.minimum(g.eaf,1-g.eaf)
+elif 'maf' in col:
+    mf=pd.to_numeric(d.loc[g.index,col['maf']],errors='coerce'); g['maf']=np.minimum(mf,1-mf); rep['maf_from']=col['maf']
 # --- strand verification of palindromic (A/T, C/G) SNPs against UKB EUR allele frequencies ---
 # kept only if MAF_UKB < max_palindrome_maf and |GWAS EAF - UKB frequency of the same allele| < max_palindrome_af_diff
 PAL={'AT','TA','CG','GC'}; g['palindromic']=(g.ea+g.oa).isin(PAL); g['pal_verified']=False
 pr=dict(palindromic_in_ukb=int((g.palindromic&g.in_ukb).sum()))
+def verify_palindromes(ea,eaf,fq_alt,af_alt):
+    """Strand check for A/T and C/G SNPs. Keep one only if the GWAS effect-allele frequency (never MAF, which names no allele)
+    is within max_palindrome_af_diff of the UKB EUR frequency of the same allele AND at least min_palindrome_flip_gap away from
+    the strand-flipped frequency, with UKB MAF < max_palindrome_maf. A frequency that cannot tell the two strands apart is rejected."""
+    eaf=np.asarray(eaf,float); af_alt=np.asarray(af_alt,float)
+    af_ea=np.where(np.asarray(ea)==np.asarray(fq_alt),af_alt,1-af_alt); maf_u=np.minimum(af_alt,1-af_alt)
+    d_same=np.abs(eaf-af_ea); d_flip=np.abs(eaf-(1-af_ea))
+    ok=(np.isfinite(eaf)&np.isfinite(af_ea)&(maf_u<CFG['max_palindrome_maf'])&(d_same<CFG['max_palindrome_af_diff'])
+        &(d_flip>=CFG.get('min_palindrome_flip_gap',0.2)))
+    return ok,maf_u
 if 'eaf' in g and g['eaf'].notna().any() and CFG.get('ukb_afreq') and os.path.exists(CFG['ukb_afreq']):
     fq=pd.read_csv(CFG['ukb_afreq'],sep='\t',usecols=['ID','ALT','ALT_FREQS']).rename(columns={'ID':'uid','ALT':'fq_alt','ALT_FREQS':'af_alt'})
-    pm=g.palindromic&g.in_ukb; sub=g.loc[pm,['uid','ea','eaf']].merge(fq,on='uid',how='left')
-    af_ea=np.where(sub.ea.values==sub.fq_alt.values,sub.af_alt.values,1-sub.af_alt.values)
-    maf_u=np.minimum(sub.af_alt.values,1-sub.af_alt.values)
-    ok=(maf_u<CFG['max_palindrome_maf'])&(np.abs(sub.eaf.values-af_ea)<CFG['max_palindrome_af_diff'])
+    assert not fq.uid.duplicated().any(), 'ukb_afreq has duplicate IDs; it must match ukb_ld_pfile one row per variant'
+    pm=g.palindromic&g.in_ukb; sub=g.loc[pm,['uid','ea','eaf']].merge(fq,on='uid',how='left',validate='many_to_one')
+    assert len(sub)==int(pm.sum())
+    ok,maf_u=verify_palindromes(sub.ea.values,sub.eaf.values,sub.fq_alt.values,sub.af_alt.values)
     g.loc[pm,'pal_verified']=ok
-    pr.update(palindromic_verified=int(ok.sum()),palindromic_maf_too_high=int((maf_u>=CFG['max_palindrome_maf']).sum()),
-              palindromic_freq_discordant=int(((maf_u<CFG['max_palindrome_maf'])&~(np.abs(sub.eaf.values-af_ea)<CFG['max_palindrome_af_diff'])).sum()))
-else: pr['palindromic_verified']=0; pr['note']='no GWAS allele frequency (or no UKB frequency file): all palindromic SNPs are dropped by the runner'
+    hasf=np.isfinite(sub.eaf.values.astype(float))&np.isfinite(sub.af_alt.values.astype(float))
+    pr.update(palindromic_verified=int(ok.sum()),palindromic_maf_too_high=int((hasf&(maf_u>=CFG['max_palindrome_maf'])).sum()),
+              palindromic_freq_discordant=int((hasf&(maf_u<CFG['max_palindrome_maf'])&~ok).sum()),
+              palindromic_no_frequency=int((~hasf).sum()))
+else:
+    pr['palindromic_verified']=0
+    pr['note']=('the GWAS gives MAF but no effect-allele frequency; MAF cannot verify palindrome strand, so all palindromic SNPs are dropped by the runner'
+                if 'maf' in col and 'eaf' not in g else
+                'no GWAS effect-allele frequency (or no UKB frequency file): all palindromic SNPs are dropped by the runner')
 rep['palindromes']=pr
 k0=len(g)
 if 'maf' in g and g['maf'].notna().any(): g=g[~(g['maf']<a.min_maf)]
@@ -142,7 +165,7 @@ if a.loci:
     loci=pd.read_csv(a.loci,sep='\t',dtype={'chr':str}); loci['chr']=loci.chr.str.replace('^chr','',regex=True)
     if 'locus' not in loci: loci['locus']=['L%03d'%(i+1) for i in range(len(loci))]
     # lead = min-P GWAS variant in the window (or at lead_pos when given); never the window midpoint
-    pv=g['p'] if g['p'].notna().any() else 2*__import__('scipy.stats',fromlist=['norm']).norm.sf(np.abs(g.beta/g.se))
+    pv=g['p'].where(g['p'].notna(),2*__import__('scipy.stats',fromlist=['norm']).norm.sf(np.abs(g.beta/g.se)))   # per-row fill
     gg=g.assign(pp=pv); rows=[]
     for r in loci.itertuples():
         w=gg[(gg.chr==r.chr)&(gg.pos>=r.start)&(gg.pos<=r.end)]
@@ -159,7 +182,7 @@ else:
     # full window of flank inside a tested locus. A locus with more than max_locus_snps UKB-matched GWAS SNPs is split at
     # its largest gap between significant SNPs (pieces may overlap). v1.0 tested only lead +- window and suppressed other
     # leads within 2 x window, which left signals 0.5-1 Mb from a stronger lead in no window.
-    pv=g['p'] if g['p'].notna().any() else 2*__import__('scipy.stats',fromlist=['norm']).norm.sf(np.abs(g.beta/g.se))
+    pv=g['p'].where(g['p'].notna(),2*__import__('scipy.stats',fromlist=['norm']).norm.sf(np.abs(g.beta/g.se)))   # per-row fill
     sig=g.assign(pp=pv)[lambda x: x.pp<a.lead_p]
     sig=sig[[not excluded(c,p_) for c,p_ in zip(sig.chr,sig.pos)]].sort_values(['chr','pos'])
     maxs=int(CFG['defaults'].get('max_locus_snps',6000))

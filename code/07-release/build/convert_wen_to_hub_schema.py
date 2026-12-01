@@ -7,7 +7,8 @@ Output columns (union of the hub colocalization-runner trait contract and the hu
   variant_id rsid pos_hg19 tss_dist coloc_usable
 chrom/pos = GRCh38. snp = chrom:pos:REF:ALT (GRCh38 reference orientation).
 effect_allele = the allele whose dosage the slope counts (the hg19 QTL VCF ALT), written on the GRCh38 + strand.
-beta and p_value are the original FastQTL strings; z = sign(beta) * Phi^-1(1 - p/2); se = |beta / z|.
+beta and p_value are the original FastQTL strings; z = sign(beta) * Phi^-1(1 - max(p, 1e-300)/2); se = |beta / z|
+(a normal-equivalent SE, not the OLS SE: they differ by up to ~25% in the smallest panels at P < 1e-20).
 maf = minor-allele frequency in this panel's own QTL samples (not EAF).
 coloc_usable = FALSE for indels whose REF/ALT strings were inverted by the 2022 liftover, for rows with no
 finite SE, and for tables without a signed effect (sex-specific sQTL).
@@ -61,8 +62,10 @@ for batch in reader:
     p=pcmp.cast(j['npval'],pa.float64()).to_numpy(zero_copy_only=False)
     if not noslope:
         b=pcmp.cast(j['slope'],pa.float64()).to_numpy(zero_copy_only=False)
+        # P below 1e-300 (FastQTL prints 0 on float underflow) would give z = inf and se = 0: clamp so the row keeps a finite,
+        # conservative normal-equivalent SE; counted in build_log rows_p_zero (0 in every release table as of 2026-11-30)
         with np.errstate(divide='ignore',invalid='ignore'):
-            z=np.sign(b)*norm.isf(p/2); se=np.abs(b/z)
+            z=np.sign(b)*norm.isf(np.clip(p,1e-300,None)/2); se=np.abs(b/z)
         fin=np.isfinite(se)&(se>0); pzero+=int((p<=0).sum())
         se_s=pa.array(np.where(fin,np.char.mod('%.6g',np.where(fin,se,0)),'NA'))
         z_s=pa.array(np.where(np.isfinite(z),np.char.mod('%.5g',np.where(np.isfinite(z),z,0)),'NA'))

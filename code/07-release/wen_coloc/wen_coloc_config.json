@@ -1,7 +1,8 @@
 {
+ "version": "1.2",
  "release_root": "/mnt/isilon/gandal_lab/shared/dev-brain-bulk/wen-science-2024",
  "ukb_ld_pfile": "/mnt/isilon/gandal_lab/shared/biobank/UKBB/derived/app104375_ld_ref_eur20k_hg38/ukb_imp_eur_unrelated_ldref_hg38",
- "ukb_ld_note": "UKB application 104375, 20,000 unrelated EUR, imputed, MAF>=0.01, CrossMap-lifted to GRCh38 (build script UKBB_EUR.sh next to it). The shared/biobank/UKBB README lists it under derived/app104375_ld_ref_eur20k_hg38, but that folder was empty on 2026-11-25.",
+ "ukb_ld_note": "UKB application 104375, 20,000 unrelated EUR, imputed, MAF>=0.01, CrossMap-lifted to GRCh38 (build script UKBB_EUR.sh next to it). Since 2026-11-26 an MD5-verified copy with its own inodes (MD5SUMS.txt in the folder). LD r = Pearson r of mean-imputed allele counts (the panel has missing hard calls, so pairwise-complete r is not PSD).",
  "chain_GRCh37_to_GRCh38": "/mnt/isilon/gandal_lab/globus/hoffman2_shared/refGenomes/hg19/GRCh37_to_GRCh38.chain.gz",
  "plink2": "/mnt/isilon/gandal_lab/shared/dev-brain-bulk/wen-science-2024/tools/env/bin/plink2",
  "tabix": "/mnt/isilon/gandal_lab/shared/dev-brain-bulk/wen-science-2024/tools/env/bin/tabix",
@@ -40,6 +41,9 @@
   "h4_threshold": 0.8,
   "min_snps": 50,
   "min_overlap": 0.5,
+  "min_overlap_traits": [
+   "trait1"
+  ],
   "min_association_coverage": 0.95,
   "max_s": 0.05,
   "min_maf": 0.01,
@@ -50,9 +54,11 @@
   "max_locus_snps": 6000,
   "min_split_gap": 100000
  },
- "min_overlap_rationale": "The hub runner default (0.8) is a coarse retention check. Every Wen panel lacks 15-30% of common variants (ALT-major sites dropped in 2022), so GWAS-to-panel retention is ~0.6-0.85 by construction. Evidence gates: QTL side keeps the hub default (QTL lead and >=95% of its regional ABF mass retained); GWAS side uses the association_gate patch (GWAS lead, or a retained SNP with UKB r2 >= gwas_proxy_r2 to it).",
+ "min_overlap_rationale": "Count-based overlap minimum (0.5) on the GWAS side only (min_overlap_traits = trait1): the share of the GWAS window's UKB-matched SNPs that the QTL panel also tested. Since release 2.0 the panels hold ALT-major SNVs too, but each ancestry panel still lacks some common EUR SNPs (indels with inverted strings, unliftable sites, QC differences). The QTL side is judged by evidence, not counts: from v1.2 the QTL trait table holds every tested variant, and the hub gate requires the QTL lead and >= 95% of its regional ABF mass to be among the variants shared with the GWAS. GWAS side: association_gate patch (GWAS lead, or a retained SNP with UKB r2 >= gwas_proxy_r2 to it).",
  "max_palindrome_maf": 0.4,
  "max_palindrome_af_diff": 0.1,
+ "min_palindrome_flip_gap": 0.2,
  "ukb_afreq": "/mnt/isilon/gandal_lab/shared/dev-brain-bulk/wen-science-2024/00_restricted/ukb_eur20k_hg38/ukb_eur20k_hg38.afreq.gz",
- "locus_rule": "v1.1: significant GWAS SNPs (P < lead_p, outside excluded regions) are clustered when their +-window intervals touch; each locus spans first significant SNP - window to last + window; loci with > max_locus_snps UKB-matched SNPs are split at the largest gap between significant SNPs when that gap is >= min_split_gap (or when the locus would exceed max_ld_snps). Features are tested when their TSS / intron start lies within feature_max_dist of any significant SNP of the locus."
+ "locus_rule": "v1.1: significant GWAS SNPs (P < lead_p, outside excluded regions) are clustered when their +-window intervals touch; each locus spans first significant SNP - window to last + window; loci with > max_locus_snps UKB-matched SNPs are split at the largest gap between significant SNPs when that gap is >= min_split_gap (or when the locus would exceed max_ld_snps). Features are tested when their TSS / intron start lies within feature_max_dist of any significant SNP of the locus.",
+ "palindrome_rule": "A/T or C/G GWAS SNP kept only if UKB EUR MAF < max_palindrome_maf, |GWAS EAF - UKB frequency of the same allele| < max_palindrome_af_diff and |GWAS EAF - (1 - that frequency)| >= min_palindrome_flip_gap. MAF columns are never used."
 }
