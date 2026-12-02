@@ -1,0 +1,29 @@
+analysis	panel	set	n	refit_matches_release	frac_p_het_lt_0p01	frac_p_het_lt_1e4	frac_opposite_sign_both_nominal	frac_hdbr_driven	median_abs_beta_hdbr_over_other	frac_sign_agree_hdbr_other	frac_neither_subset_nominal	frac_pooled_exceeds_both_hdbr_opposite	frac_p_lt_1e5	lambda_gc
+refit: HDBR-only vs non-HDBR slopes (FastQTL model, release covariates)	eqtl_eur	anomalous_any_p	400	0.99	0.005076	0		0	1.127	0.4898				
+refit: HDBR-only vs non-HDBR slopes (FastQTL model, release covariates)	eqtl_eur	anomalous_p<1e-4	400	1	0.1529	0.04511	0.006623	0.0725	0.5843	0.9023	0.005	0.0125		
+refit: HDBR-only vs non-HDBR slopes (FastQTL model, release covariates)	eqtl_eur	control_any_p_matched	400	0.995	0.015	0.0025	0.6667	0	1.364	0.5425				
+refit: HDBR-only vs non-HDBR slopes (FastQTL model, release covariates)	eqtl_eur	control_p<1e-4_matched	400	1	0.08	0.0375	0	0.1875	1.064	0.99	0.0075	0.0025		
+refit: HDBR-only vs non-HDBR slopes (FastQTL model, release covariates)	eqtl_tri1	anomalous_any_p	400	0.9975	0.02667	0.008	0	0	0.3502	0.5333				
+refit: HDBR-only vs non-HDBR slopes (FastQTL model, release covariates)	eqtl_tri1	anomalous_p<1e-4	400	1	0.08929	0.02806	0	0.74	0.8408	0.9031	0.045	0.005		
+refit: HDBR-only vs non-HDBR slopes (FastQTL model, release covariates)	eqtl_tri1	control_any_p_matched	400	1	0.02757	0	0	0	0.4536	0.5439				
+refit: HDBR-only vs non-HDBR slopes (FastQTL model, release covariates)	eqtl_tri1	control_p<1e-4_matched	400	0.9975	0.045	0.005	0	0.9125	1.261	0.8975	0.015	0		
+genome-wide scan, MAF>=0.05: anomalous vs other sites	eqtl_eur	fillin | anomalous	1.808e+06										0.00314	1.091
+genome-wide scan, MAF>=0.05: anomalous vs other sites	eqtl_eur	fillin | none	2.72e+07										0.004342	1.111
+genome-wide scan, MAF>=0.05: anomalous vs other sites	eqtl_eur	v1 | anomalous	4.429e+06										0.002602	1.064
+genome-wide scan, MAF>=0.05: anomalous vs other sites	eqtl_eur	v1 | none	9.449e+07										0.003767	1.099
+genome-wide scan, MAF>=0.05: anomalous vs other sites	eqtl_mixed	fillin | anomalous	1.707e+06										0.006866	1.146
+genome-wide scan, MAF>=0.05: anomalous vs other sites	eqtl_mixed	fillin | none	2.715e+07										0.008212	1.171
+genome-wide scan, MAF>=0.05: anomalous vs other sites	eqtl_mixed	v1 | anomalous	4.342e+06										0.005925	1.132
+genome-wide scan, MAF>=0.05: anomalous vs other sites	eqtl_mixed	v1 | none	1.046e+08										0.006941	1.152
+genome-wide scan, MAF>=0.05: anomalous vs other sites	eqtl_tri1	fillin | anomalous	1.807e+06										0.000981	1.059
+genome-wide scan, MAF>=0.05: anomalous vs other sites	eqtl_tri1	fillin | none	2.704e+07										0.0023	1.086
+genome-wide scan, MAF>=0.05: anomalous vs other sites	eqtl_tri1	v1 | anomalous	4.462e+06										0.0008561	1.032
+genome-wide scan, MAF>=0.05: anomalous vs other sites	eqtl_tri1	v1 | none	9.364e+07										0.002087	1.072
+genome-wide scan, MAF>=0.05: anomalous vs other sites	isoqtl_mixed	fillin | anomalous	6.756e+06										0.003827	1.087
+genome-wide scan, MAF>=0.05: anomalous vs other sites	isoqtl_mixed	fillin | none	1.077e+08										0.004835	1.111
+genome-wide scan, MAF>=0.05: anomalous vs other sites	isoqtl_mixed	v1 | anomalous	1.735e+07										0.003442	1.081
+genome-wide scan, MAF>=0.05: anomalous vs other sites	isoqtl_mixed	v1 | none	4.149e+08										0.004111	1.1
+genome-wide scan, MAF>=0.05: anomalous vs other sites	sqtl_mixed	fillin | anomalous	1.448e+07										0.002198	1.068
+genome-wide scan, MAF>=0.05: anomalous vs other sites	sqtl_mixed	fillin | none	2.32e+08										0.002907	1.081
+genome-wide scan, MAF>=0.05: anomalous vs other sites	sqtl_mixed	v1 | anomalous	3.711e+07										0.001885	1.055
+genome-wide scan, MAF>=0.05: anomalous vs other sites	sqtl_mixed	v1 | none	8.957e+08										0.002367	1.072

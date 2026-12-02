@@ -1,0 +1,11 @@
+metric	value
+features (locus x panel x feature)	34345.0
+complete with both gates	4015.0
+  max |dPP.H4| among them	0.161538478997893
+  with the same PP.H4 (|dPP.H4| <= 1e-6)	4006.0
+  with |dPP.H4| > 0.01	6.0
+H4 features with the proxy gate	426.0
+H4 features with the hub-default gate	102.0
+H4 in both	101.0
+H4 only with the proxy gate	325.0
+H4 only with the hub-default gate	1.0
