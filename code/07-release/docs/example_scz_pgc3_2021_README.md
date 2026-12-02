@@ -5,8 +5,8 @@ Command (wen_coloc v1.2 on the release 2.1 tables, run 2026-12-01/02 on Respubli
 tools/wen_coloc/wen_coloc --gwas /mnt/isilon/gandal_lab/shared/GWAS/01-reheadered-sumstats/SCZ_PGC3_2021.EUR_306011.OR.reheader.gz \
     --build GRCh37 --type cc --N 161405 --s 0.4175 --out <dir>
 ```
-Use this folder to see what a finished run looks like, or as the SCZ reference result. The release 2.0 run (wen_coloc v1.1) is in
-`../../99-superseded/v2.0/05-example-runs/scz_pgc3_2021/`. Per-feature outcomes of the release 1.2, 2.0 and 2.1 runs are columns of
+Use this folder to see what a finished run looks like, or as the SCZ reference result. The release 2.0 run (wen_coloc v1.1) was deleted on
+2026-12-02 (record: `../../99-superseded/DELETED_2026-12-02.tsv`). Per-feature outcomes of the release 1.2, 2.0 and 2.1 runs are columns of
 `comparison_with_published_coloc.tsv`.
 
 ## Numbers

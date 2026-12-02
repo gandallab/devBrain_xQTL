@@ -96,11 +96,11 @@ tools/             wen_coloc (one-command SuSiE-coloc, v1.2; wen_coloc_v1.0/ hol
 05-example-runs/   scz_pgc3_2021/ (wen_coloc v1.2 output for PGC3 SCZ EUR, all 20 panels, release 2.1) + comparison with the paper's coloc
                    and with the release 2.0 run;
                    archive_v1.1_scz_pgc3_2021/, archive_v1.0_scz_pgc3_2021/: README only (obsolete runs deleted 2026-11-29)
-99-superseded/     DELETED_2026-11-29.tsv: the release 1.2 files replaced in 2.0, the public PrediXcan db and other obsolete files, deleted on
-                   2026-11-29 (md5 and replacement for each); v2.0/: the release 2.0 files replaced in 2.1 (map MANIFEST/v21_moves.tsv)
+99-superseded/     DELETED_2026-11-29.tsv, DELETED_2026-12-02.tsv: superseded files deleted on those dates (release 1.2 files replaced in
+                   2.0, the public PrediXcan db; release 2.0 files replaced in 2.1), with md5 and replacement for each; v2.0/: README only
 docs/fillin_v2/    release 2.0 methods report and validation tables
 docs/release_2.1/  release 2.1 review report: HDBR genotype forensics, genome-wide fill-in calibration, verification table
-MANIFEST/          README.md, release_catalog.tsv, moves.tsv (old -> new path, inode), undo_moves.sh, v2_moves.tsv, v21_moves.tsv + undo_v21_moves.sh,
+MANIFEST/          README.md, release_catalog.tsv, moves.tsv (old -> new path, inode), undo_moves.sh, v2_moves.tsv, v21_moves.tsv, md5_check_2.1.log,
                    MD5SUMS.00-original.txt, table_validation.tsv, github_release_assets.md5
 FILES.tsv          every file in 00_restricted, 01-05 and 99 with size, md5 and one-line description;  MD5SUMS.txt  md5sum -c list
 ```

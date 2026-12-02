@@ -1,5 +1,15 @@
 # CHANGELOG — shared/dev-brain-bulk/wen-science-2024
 
+## 2026-12-02 (cleanup: release 2.0 files superseded in 2.1 deleted)
+- Decision (M. Gandal): delete the files superseded in release 2.1, as on 2026-11-29. 58 files, 3.7 GiB, listed with bytes, md5, reason and
+  replacement in `99-superseded/DELETED_2026-12-02.tsv` (summary: `99-superseded/README.md`).
+- `99-superseded/v2.0/` (44 files: the release 2.0 variant and intron annotation, the LD panel files with hg19 `.pvar` positions, wen_coloc v1.1,
+  the release 2.0 hub runner files and table converter, and the SCZ example made with wen_coloc v1.1) deleted; a README is left in its place.
+  The release 2.0 outcome of each SCZ feature stays in `05-example-runs/scz_pgc3_2021/` (`comparison_with_published_coloc.tsv`,
+  `h4_changes_v2.0_v2.1.tsv`, `coloc_v2.0_vs_v2.1.tsv`).
+- `MANIFEST/v21_final_backup/` (13 backups of pre-2.1 docs and manifests) and `MANIFEST/undo_v21_moves.sh` deleted (the script could no longer
+  run correctly); release 2.1 is final. `MANIFEST/v21_moves.tsv` keeps the record of the 2.1 changes.
+
 ## 2026-12-01 (release 2.1: corrections after an external code review)
 - `tools/wen_coloc` v1.2 (v1.1 in `99-superseded/v2.0/tools/wen_coloc_v1.1/`).
   - The QTL trait table holds every coloc-usable tested variant of the feature in the pair span. v1.1 passed only variants shared with

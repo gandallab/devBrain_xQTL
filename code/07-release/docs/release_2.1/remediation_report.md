@@ -13,7 +13,8 @@ paths and commits: `verification_table.tsv`.
   1,308 SCZ features with PP.H4 >= 0.8 (162). With the hub's default QTL gate instead, only 4,022 pairs would be complete.
 - HDBR genotypes are wrong at 2.3% of common EUR SNVs (3.0% AFR), from the 2020 chip-calling step; HDBR samples are 6-68% of each panel. Release 2.1
   flags the variants; fixing them needs a re-call from the raw IDATs (release 3.0).
-- Needs your decision: release 3.0 go/no-go and its three choices (`release3_memo.md`), and whether to delete `99-superseded/v2.0/` (3.7 GiB).
+- Needs your decision: release 3.0 go/no-go and its three choices (`release3_memo.md`). The replaced release 2.0 files (`99-superseded/v2.0/`,
+  3.7 GiB) were deleted on 2026-12-02 (`../../99-superseded/DELETED_2026-12-02.tsv`).
 
 **Terms**
 - *B1-B6, F1, F2, F3A-F3D*: item codes of the external review (B = code defects, F = forensic checks).
