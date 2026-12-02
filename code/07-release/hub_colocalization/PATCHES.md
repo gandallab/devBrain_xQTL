@@ -22,8 +22,8 @@ Regression test: tests/test_verified_palindromes.R. Diff of all patches against 
   from that trait's own LD panel; the runner rejects a file that does not contain its own lead with r2 = 1.
   run.json records `qc.association.<trait>.gate`, `best_retained_proxy`, `best_retained_proxy_r2` and still `abf_mass_retained`.
 - wen_coloc v1.1 applied it to the GWAS side only (UKB EUR 20k r2). wen_coloc v1.2 applies it to both sides: GWAS with UKB EUR 20k r2,
-  QTL with r2 in the panel's own QTL samples (decision 2026-12-01; with the default QTL gate 84% of SCZ PGC3 pairs, 28,742 of 34,345,
-  stopped once the QTL table was no longer pre-filtered to GWAS/UKB variants). Regression test for the trait2 branch:
+  QTL with r2 in the panel's own QTL samples (decision 2026-12-01; with the default QTL gate, 82.5% of SCZ PGC3 pairs, 28,344 of 34,345,
+  stopped at that gate once the QTL table was no longer pre-filtered to GWAS/UKB variants). Regression test for the trait2 branch:
   tests/test_qtl_proxy_gate.R. Why the GWAS side needs it: every Wen panel lacks the
   ALT-major SNPs (~15-30% of common variants), so in a genome-wide SCZ PGC3 test 71% of pairs stopped at the default gate
   (44% with an untested GWAS lead, the rest with 60-94% of GWAS ABF weight retained) and only 36 of 136 loci gave any posterior.
