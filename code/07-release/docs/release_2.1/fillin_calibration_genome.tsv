@@ -1,0 +1,465 @@
+level	table	origin	maf_bin	n	n_p_lt_1e5	lambda_gc	lambda_p10	frac_p_lt_1e5	n_p_lt_0p05_approx	frac_p_lt_0p05	flag
+origin x maf	eqtl_eur	fillin	0.01-0.05	1664111	636	1.0538	1.08	0.00038219	1.0114e+05	0.060778	all
+origin x maf	eqtl_eur	fillin	0.05-0.1	2118601	2046	1.0628	1.1145	0.00096573	1.3942e+05	0.065806	all
+origin x maf	eqtl_eur	fillin	0.1-0.2	4859227	13414	1.0889	1.1323	0.0027605	3.3104e+05	0.068126	all
+origin x maf	eqtl_eur	fillin	0.2-0.3	6162965	23774	1.1129	1.1679	0.0038576	4.4631e+05	0.072419	all
+origin x maf	eqtl_eur	fillin	0.3-0.4	7285277	33949	1.1133	1.179	0.0046599	5.3869e+05	0.073943	all
+origin x maf	eqtl_eur	fillin	0.4-0.5	8581342	50597	1.1278	1.2138	0.0058962	6.7094e+05	0.078186	all
+origin x maf	eqtl_eur	fillin	<0.01	12010	0	1.0625	1.1036	0	706	0.058784	all
+origin x maf	eqtl_eur	v1	0.01-0.05	41203172	15477	1.0407	1.0679	0.00037563	2.4437e+06	0.059309	all
+origin x maf	eqtl_eur	v1	0.05-0.1	24074934	31939	1.0607	1.0998	0.0013266	1.5324e+06	0.063652	all
+origin x maf	eqtl_eur	v1	0.1-0.2	29261640	88399	1.0891	1.1419	0.003021	2.0268e+06	0.069263	all
+origin x maf	eqtl_eur	v1	0.2-0.3	19356554	106689	1.1156	1.1852	0.0055118	1.4508e+06	0.07495	all
+origin x maf	eqtl_eur	v1	0.3-0.4	14575889	73353	1.1228	1.19	0.0050325	1.0985e+06	0.075366	all
+origin x maf	eqtl_eur	v1	0.4-0.5	11651483	67108	1.1332	1.2086	0.0057596	9.0251e+05	0.077459	all
+origin x maf	eqtl_eur	v1	<0.01	2270212	7162	1.0785	1.1353	0.0031548	1.5612e+05	0.068771	all
+origin x maf	eqtl_mixed	fillin	0.01-0.05	1151768	2945	1.1113	1.1693	0.0025569	81031	0.070354	all
+origin x maf	eqtl_mixed	fillin	0.05-0.1	2099402	6052	1.1261	1.1703	0.0028827	1.5166e+05	0.072239	all
+origin x maf	eqtl_mixed	fillin	0.1-0.2	4888739	25692	1.1409	1.2142	0.0052553	3.803e+05	0.077791	all
+origin x maf	eqtl_mixed	fillin	0.2-0.3	6115467	44345	1.1685	1.2589	0.0072513	5.0876e+05	0.083192	all
+origin x maf	eqtl_mixed	fillin	0.3-0.4	7127634	67746	1.1795	1.296	0.0095047	6.2375e+05	0.087511	all
+origin x maf	eqtl_mixed	fillin	0.4-0.5	8622992	90830	1.1901	1.3157	0.010533	7.724e+05	0.089575	all
+origin x maf	eqtl_mixed	fillin	<0.01	1316	0	0.89445	1.1399	0	90	0.068389	all
+origin x maf	eqtl_mixed	v1	0.01-0.05	76311250	75698	1.0731	1.1033	0.00099196	4.8651e+06	0.063753	all
+origin x maf	eqtl_mixed	v1	0.05-0.1	29897425	84145	1.1112	1.1686	0.0028145	2.156e+06	0.072114	all
+origin x maf	eqtl_mixed	v1	0.1-0.2	32030072	236214	1.1478	1.2374	0.0073748	2.5931e+06	0.080957	all
+origin x maf	eqtl_mixed	v1	0.2-0.3	20349617	163455	1.1683	1.2693	0.0080323	1.7197e+06	0.08451	all
+origin x maf	eqtl_mixed	v1	0.3-0.4	14886725	142811	1.1838	1.3001	0.0095932	1.3087e+06	0.087909	all
+origin x maf	eqtl_mixed	v1	0.4-0.5	11742529	124893	1.1893	1.3132	0.010636	1.0486e+06	0.089303	all
+origin x maf	eqtl_mixed	v1	<0.01	2373863	13053	1.1188	1.1856	0.0054986	1.7777e+05	0.074888	all
+origin x maf	eqtl_tri1	fillin	0.01-0.05	1521031	383	1.0072	1.0432	0.0002518	85678	0.056329	all
+origin x maf	eqtl_tri1	fillin	0.05-0.1	2191719	1094	1.0471	1.0662	0.00049915	1.3061e+05	0.059592	all
+origin x maf	eqtl_tri1	fillin	0.1-0.2	4806765	6559	1.0637	1.1019	0.0013645	3.0596e+05	0.063652	all
+origin x maf	eqtl_tri1	fillin	0.2-0.3	6285649	13407	1.0808	1.1159	0.002133	4.1452e+05	0.065947	all
+origin x maf	eqtl_tri1	fillin	0.3-0.4	7157798	17130	1.095	1.1317	0.0023932	4.831e+05	0.067493	all
+origin x maf	eqtl_tri1	fillin	0.4-0.5	8402636	25777	1.0996	1.1493	0.0030677	5.8965e+05	0.070175	all
+origin x maf	eqtl_tri1	fillin	<0.01	317935	60	0.64801	0.96808	0.00018872	16710	0.052558	all
+origin x maf	eqtl_tri1	v1	0.01-0.05	36504533	6272	1.0129	1.0427	0.00017181	2.061e+06	0.056458	all
+origin x maf	eqtl_tri1	v1	0.05-0.1	24118989	15148	1.0449	1.0702	0.00062805	1.4379e+06	0.059618	all
+origin x maf	eqtl_tri1	v1	0.1-0.2	28282309	36461	1.0628	1.0949	0.0012892	1.78e+06	0.062937	all
+origin x maf	eqtl_tri1	v1	0.2-0.3	19710509	74897	1.0855	1.1367	0.0037999	1.3566e+06	0.068825	all
+origin x maf	eqtl_tri1	v1	0.3-0.4	14210241	38530	1.0858	1.1335	0.0027114	9.6724e+05	0.068067	all
+origin x maf	eqtl_tri1	v1	0.4-0.5	11781834	34196	1.0975	1.1415	0.0029024	8.1732e+05	0.069372	all
+origin x maf	eqtl_tri1	v1	<0.01	7785469	5584	0.78113	1.0161	0.00071723	4.4572e+05	0.05725	all
+origin x maf	isoqtl_mixed	fillin	0.01-0.05	4570301	4117	1.0654	1.0917	0.00090082	2.8526e+05	0.062417	all
+origin x maf	isoqtl_mixed	fillin	0.05-0.1	8233370	12076	1.0692	1.1014	0.0014667	5.252e+05	0.06379	all
+origin x maf	isoqtl_mixed	fillin	0.1-0.2	19238820	58493	1.0924	1.1375	0.0030404	1.3159e+06	0.068397	all
+origin x maf	isoqtl_mixed	fillin	0.2-0.3	24273798	104870	1.1028	1.1608	0.0043203	1.7377e+06	0.071586	all
+origin x maf	isoqtl_mixed	fillin	0.3-0.4	28163443	155331	1.1183	1.1873	0.0055153	2.1115e+06	0.074973	all
+origin x maf	isoqtl_mixed	fillin	0.4-0.5	34502597	215650	1.1251	1.1967	0.0062503	2.6278e+06	0.076163	all
+origin x maf	isoqtl_mixed	fillin	<0.01	4478	0	1.0869	0.97529	0	222	0.049576	all
+origin x maf	isoqtl_mixed	v1	0.01-0.05	305610213	151261	1.0505	1.0675	0.00049495	1.8028e+07	0.058989	all
+origin x maf	isoqtl_mixed	v1	0.05-0.1	119257923	185548	1.0734	1.1049	0.0015559	7.6457e+06	0.06411	all
+origin x maf	isoqtl_mixed	v1	0.1-0.2	126515396	579063	1.1021	1.1566	0.004577	8.9808e+06	0.070986	all
+origin x maf	isoqtl_mixed	v1	0.2-0.3	80512962	378443	1.1083	1.1654	0.0047004	5.8148e+06	0.072222	all
+origin x maf	isoqtl_mixed	v1	0.3-0.4	59065360	335278	1.1173	1.1855	0.0056764	4.4126e+06	0.074707	all
+origin x maf	isoqtl_mixed	v1	0.4-0.5	46922071	287093	1.1203	1.1922	0.0061185	3.5507e+06	0.075671	all
+origin x maf	isoqtl_mixed	v1	<0.01	9700409	31342	1.0799	1.1205	0.003231	6.4574e+05	0.066569	all
+origin x maf	sqtl_mixed	fillin	0.01-0.05	9941956	3820	1.0407	1.0544	0.00038423	5.67e+05	0.057031	all
+origin x maf	sqtl_mixed	fillin	0.05-0.1	17823385	14966	1.0578	1.0756	0.00083968	1.0701e+06	0.060037	all
+origin x maf	sqtl_mixed	fillin	0.1-0.2	41730197	83109	1.0695	1.1012	0.0019916	2.6676e+06	0.063924	all
+origin x maf	sqtl_mixed	fillin	0.2-0.3	52201161	136750	1.0723	1.1103	0.0026197	3.3999e+06	0.06513	all
+origin x maf	sqtl_mixed	fillin	0.3-0.4	60660608	191384	1.0841	1.1313	0.003155	4.1203e+06	0.067924	all
+origin x maf	sqtl_mixed	fillin	0.4-0.5	74014539	279908	1.0943	1.1465	0.0037818	5.1713e+06	0.069869	all
+origin x maf	sqtl_mixed	fillin	<0.01	7248	0	0.83499	0.93817	0	298	0.041115	all
+origin x maf	sqtl_mixed	v1	0.01-0.05	656802840	174832	1.0374	1.0458	0.00026619	3.6817e+07	0.056055	all
+origin x maf	sqtl_mixed	v1	0.05-0.1	256102468	219823	1.0554	1.0735	0.00085834	1.5354e+07	0.059953	all
+origin x maf	sqtl_mixed	v1	0.1-0.2	273814697	657741	1.0701	1.1026	0.0024021	1.7529e+07	0.064017	all
+origin x maf	sqtl_mixed	v1	0.2-0.3	174085550	480675	1.0768	1.1157	0.0027611	1.146e+07	0.065832	all
+origin x maf	sqtl_mixed	v1	0.3-0.4	127212739	464574	1.0855	1.1317	0.0036519	8.6454e+06	0.06796	all
+origin x maf	sqtl_mixed	v1	0.4-0.5	101641704	367217	1.0914	1.1378	0.0036129	6.9961e+06	0.068831	all
+origin x maf	sqtl_mixed	v1	<0.01	18352316	39494	1.0626	1.0907	0.002152	1.1498e+06	0.06265	all
+origin x maf x anomalous	eqtl_eur	fillin	0.01-0.05	17309	1	0.92128	0.99807	5.7773e-05	892	0.051534	anomalous
+origin x maf x anomalous	eqtl_eur	fillin	0.01-0.05	1646802	635	1.0552	1.0809	0.0003856	1.0025e+05	0.060875	none
+origin x maf x anomalous	eqtl_eur	fillin	0.05-0.1	41502	8	0.9857	1.043	0.00019276	2299	0.055395	anomalous
+origin x maf x anomalous	eqtl_eur	fillin	0.05-0.1	2077099	2038	1.0645	1.1159	0.00098118	1.3712e+05	0.066014	none
+origin x maf x anomalous	eqtl_eur	fillin	0.1-0.2	174049	298	0.99543	1.0399	0.0017122	10074	0.05788	anomalous
+origin x maf x anomalous	eqtl_eur	fillin	0.1-0.2	4685178	13116	1.0924	1.1356	0.0027995	3.2097e+05	0.068507	none
+origin x maf x anomalous	eqtl_eur	fillin	0.2-0.3	355231	792	1.0709	1.1124	0.0022295	23269	0.065504	anomalous
+origin x maf x anomalous	eqtl_eur	fillin	0.2-0.3	5807734	22982	1.1156	1.1715	0.0039571	4.2304e+05	0.072842	none
+origin x maf x anomalous	eqtl_eur	fillin	0.3-0.4	529611	1851	1.0892	1.1379	0.003495	36546	0.069005	anomalous
+origin x maf x anomalous	eqtl_eur	fillin	0.3-0.4	6755666	32098	1.1152	1.1821	0.0047513	5.0215e+05	0.07433	none
+origin x maf x anomalous	eqtl_eur	fillin	0.4-0.5	708010	2730	1.1312	1.1783	0.0038559	52105	0.073594	anomalous
+origin x maf x anomalous	eqtl_eur	fillin	0.4-0.5	7873332	47867	1.1275	1.2171	0.0060796	6.1883e+05	0.078598	none
+origin x maf x anomalous	eqtl_eur	fillin	<0.01	125	0	0.43167	0.47481	0		0	anomalous
+origin x maf x anomalous	eqtl_eur	fillin	<0.01	11885	0	1.0726	1.1087	0	706	0.059403	none
+origin x maf x anomalous	eqtl_eur	v1	0.01-0.05	255402	42	0.96666	1.0136	0.00016445	13615	0.053308	anomalous
+origin x maf x anomalous	eqtl_eur	v1	0.01-0.05	40947770	15435	1.0412	1.0683	0.00037694	2.4301e+06	0.059347	none
+origin x maf x anomalous	eqtl_eur	v1	0.05-0.1	351042	199	0.93812	0.99812	0.00056688	18417	0.052464	anomalous
+origin x maf x anomalous	eqtl_eur	v1	0.05-0.1	23723892	31740	1.0626	1.1013	0.0013379	1.514e+06	0.063818	none
+origin x maf x anomalous	eqtl_eur	v1	0.1-0.2	933866	1241	0.99568	1.0463	0.0013289	53371	0.057151	anomalous
+origin x maf x anomalous	eqtl_eur	v1	0.1-0.2	28327774	87158	1.0923	1.1452	0.0030768	1.9734e+06	0.069663	none
+origin x maf x anomalous	eqtl_eur	v1	0.2-0.3	1152271	2530	1.0716	1.1101	0.0021957	75438	0.065469	anomalous
+origin x maf x anomalous	eqtl_eur	v1	0.2-0.3	18204283	104159	1.1185	1.1901	0.0057217	1.3753e+06	0.07555	none
+origin x maf x anomalous	eqtl_eur	v1	0.3-0.4	1058149	3075	1.0897	1.1358	0.002906	72459	0.068477	anomalous
+origin x maf x anomalous	eqtl_eur	v1	0.3-0.4	13517740	70278	1.1255	1.1944	0.0051989	1.0261e+06	0.075905	none
+origin x maf x anomalous	eqtl_eur	v1	0.4-0.5	933463	4479	1.1429	1.2008	0.0047983	71017	0.076079	anomalous
+origin x maf x anomalous	eqtl_eur	v1	0.4-0.5	10718020	62629	1.1323	1.2093	0.0058433	8.3149e+05	0.077579	none
+origin x maf x anomalous	eqtl_eur	v1	<0.01	15954	5	0.8986	0.94248	0.0003134	851	0.053341	anomalous
+origin x maf x anomalous	eqtl_eur	v1	<0.01	2254258	7157	1.08	1.1365	0.0031749	1.5527e+05	0.06888	none
+origin x maf x anomalous	eqtl_mixed	fillin	0.01-0.05	4727	0	0.9356	0.99937	0	255	0.053945	anomalous
+origin x maf x anomalous	eqtl_mixed	fillin	0.01-0.05	1147041	2945	1.112	1.1701	0.0025675	80776	0.070421	none
+origin x maf x anomalous	eqtl_mixed	fillin	0.05-0.1	27181	22	1.0648	1.0668	0.00080939	1688	0.062102	anomalous
+origin x maf x anomalous	eqtl_mixed	fillin	0.05-0.1	2072221	6030	1.1269	1.1716	0.0029099	1.4997e+05	0.072372	none
+origin x maf x anomalous	eqtl_mixed	fillin	0.1-0.2	150779	595	1.0994	1.1602	0.0039462	10859	0.072019	anomalous
+origin x maf x anomalous	eqtl_mixed	fillin	0.1-0.2	4737960	25097	1.1423	1.2158	0.005297	3.6944e+05	0.077974	none
+origin x maf x anomalous	eqtl_mixed	fillin	0.2-0.3	342838	1716	1.125	1.2065	0.0050053	26406	0.077022	anomalous
+origin x maf x anomalous	eqtl_mixed	fillin	0.2-0.3	5772629	42629	1.1711	1.2621	0.0073847	4.8235e+05	0.083559	none
+origin x maf x anomalous	eqtl_mixed	fillin	0.3-0.4	509737	3804	1.1556	1.2485	0.0074627	41857	0.082115	anomalous
+origin x maf x anomalous	eqtl_mixed	fillin	0.3-0.4	6617897	63942	1.1814	1.2998	0.009662	5.8189e+05	0.087927	none
+origin x maf x anomalous	eqtl_mixed	fillin	0.4-0.5	676006	5580	1.164	1.263	0.0082544	56617	0.083752	anomalous
+origin x maf x anomalous	eqtl_mixed	fillin	0.4-0.5	7946986	85250	1.1924	1.3205	0.010727	7.1579e+05	0.09007	none
+origin x maf x anomalous	eqtl_mixed	fillin	<0.01	1316	0	0.89445	1.1399	0	90	0.068389	none
+origin x maf x anomalous	eqtl_mixed	v1	0.01-0.05	75699	52	1.04	1.0674	0.00068693	4484	0.059235	anomalous
+origin x maf x anomalous	eqtl_mixed	v1	0.01-0.05	76235551	75646	1.0731	1.1033	0.00099227	4.8606e+06	0.063758	none
+origin x maf x anomalous	eqtl_mixed	v1	0.05-0.1	353888	432	1.0256	1.0628	0.0012207	21400	0.060471	anomalous
+origin x maf x anomalous	eqtl_mixed	v1	0.05-0.1	29543537	83713	1.1123	1.1699	0.0028335	2.1346e+06	0.072254	none
+origin x maf x anomalous	eqtl_mixed	v1	0.1-0.2	909060	2694	1.0901	1.1387	0.0029635	62564	0.068823	anomalous
+origin x maf x anomalous	eqtl_mixed	v1	0.1-0.2	31121012	233520	1.1495	1.2404	0.0075036	2.5305e+06	0.081312	none
+origin x maf x anomalous	eqtl_mixed	v1	0.2-0.3	1094956	6257	1.1346	1.2133	0.0057144	85219	0.077829	anomalous
+origin x maf x anomalous	eqtl_mixed	v1	0.2-0.3	19254661	157198	1.1703	1.2725	0.0081642	1.6345e+06	0.08489	none
+origin x maf x anomalous	eqtl_mixed	v1	0.3-0.4	1088148	8592	1.1725	1.2598	0.007896	91029	0.083655	anomalous
+origin x maf x anomalous	eqtl_mixed	v1	0.3-0.4	13798577	134219	1.1847	1.3032	0.009727	1.2176e+06	0.088244	none
+origin x maf x anomalous	eqtl_mixed	v1	0.4-0.5	895952	7750	1.1664	1.2814	0.00865	76947	0.085883	anomalous
+origin x maf x anomalous	eqtl_mixed	v1	0.4-0.5	10846577	117143	1.1912	1.3159	0.0108	9.717e+05	0.089586	none
+origin x maf x anomalous	eqtl_mixed	v1	<0.01	11854	38	0.98703	1.0282	0.0032057	707	0.059642	anomalous
+origin x maf x anomalous	eqtl_mixed	v1	<0.01	2362009	13015	1.1196	1.1864	0.0055101	1.7707e+05	0.074965	none
+origin x maf x anomalous	eqtl_tri1	fillin	0.01-0.05	16132	0	0.97669	1.0328	0	794	0.049219	anomalous
+origin x maf x anomalous	eqtl_tri1	fillin	0.01-0.05	1504899	383	1.0076	1.0434	0.0002545	84884	0.056405	none
+origin x maf x anomalous	eqtl_tri1	fillin	0.05-0.1	34280	13	1.0028	1.0132	0.00037923	1846	0.053851	anomalous
+origin x maf x anomalous	eqtl_tri1	fillin	0.05-0.1	2157439	1081	1.0478	1.0672	0.00050106	1.2876e+05	0.059683	none
+origin x maf x anomalous	eqtl_tri1	fillin	0.1-0.2	149800	99	1.039	1.0686	0.00066088	8921	0.059553	anomalous
+origin x maf x anomalous	eqtl_tri1	fillin	0.1-0.2	4656965	6460	1.0645	1.103	0.0013872	2.9704e+05	0.063784	none
+origin x maf x anomalous	eqtl_tri1	fillin	0.2-0.3	358697	321	1.0373	1.0814	0.00089491	21987	0.061297	anomalous
+origin x maf x anomalous	eqtl_tri1	fillin	0.2-0.3	5926952	13086	1.0835	1.1181	0.0022079	3.9253e+05	0.066228	none
+origin x maf x anomalous	eqtl_tri1	fillin	0.3-0.4	560365	570	1.0674	1.0904	0.0010172	34733	0.061983	anomalous
+origin x maf x anomalous	eqtl_tri1	fillin	0.3-0.4	6597433	16560	1.0974	1.1352	0.0025101	4.4837e+05	0.067961	none
+origin x maf x anomalous	eqtl_tri1	fillin	0.4-0.5	704224	770	1.07	1.0983	0.0010934	44630	0.063375	anomalous
+origin x maf x anomalous	eqtl_tri1	fillin	0.4-0.5	7698412	25007	1.1024	1.1541	0.0032483	5.4502e+05	0.070797	none
+origin x maf x anomalous	eqtl_tri1	fillin	<0.01	2339	0	1.0237	0.9957	0	150	0.06413	anomalous
+origin x maf x anomalous	eqtl_tri1	fillin	<0.01	315596	60	0.64615	0.96781	0.00019012	16560	0.052472	none
+origin x maf x anomalous	eqtl_tri1	v1	0.01-0.05	183951	35	0.99172	1.021	0.00019027	9861	0.053607	anomalous
+origin x maf x anomalous	eqtl_tri1	v1	0.01-0.05	36320582	6237	1.013	1.0428	0.00017172	2.0511e+06	0.056473	none
+origin x maf x anomalous	eqtl_tri1	v1	0.05-0.1	287504	57	0.99618	1.0258	0.00019826	15564	0.054135	anomalous
+origin x maf x anomalous	eqtl_tri1	v1	0.05-0.1	23831485	15091	1.0455	1.0708	0.00063324	1.4224e+06	0.059684	none
+origin x maf x anomalous	eqtl_tri1	v1	0.1-0.2	801251	554	1.0356	1.0705	0.00069142	47501	0.059284	anomalous
+origin x maf x anomalous	eqtl_tri1	v1	0.1-0.2	27481058	35907	1.0636	1.0956	0.0013066	1.7325e+06	0.063044	none
+origin x maf x anomalous	eqtl_tri1	v1	0.2-0.3	1146373	789	1.0238	1.0562	0.00068826	67005	0.05845	anomalous
+origin x maf x anomalous	eqtl_tri1	v1	0.2-0.3	18564136	74108	1.0894	1.1419	0.003992	1.2896e+06	0.069466	none
+origin x maf x anomalous	eqtl_tri1	v1	0.3-0.4	1131052	857	1.027	1.0551	0.0007577	65500	0.057911	anomalous
+origin x maf x anomalous	eqtl_tri1	v1	0.3-0.4	13079189	37673	1.091	1.1407	0.0028804	9.0174e+05	0.068945	none
+origin x maf x anomalous	eqtl_tri1	v1	0.4-0.5	1095958	1563	1.0521	1.0862	0.0014261	68048	0.06209	anomalous
+origin x maf x anomalous	eqtl_tri1	v1	0.4-0.5	10685876	32633	1.1023	1.1478	0.0030538	7.4928e+05	0.070118	none
+origin x maf x anomalous	eqtl_tri1	v1	<0.01	54058	19	0.64749	0.93485	0.00035147	2479	0.045858	anomalous
+origin x maf x anomalous	eqtl_tri1	v1	<0.01	7731411	5565	0.78203	1.0168	0.00071979	4.4324e+05	0.05733	none
+origin x maf x anomalous	isoqtl_mixed	fillin	0.01-0.05	18213	0	1.0085	1.0234	0	973	0.053423	anomalous
+origin x maf x anomalous	isoqtl_mixed	fillin	0.01-0.05	4552088	4117	1.0656	1.092	0.00090442	2.8429e+05	0.062453	none
+origin x maf x anomalous	isoqtl_mixed	fillin	0.05-0.1	99387	91	0.99487	1.0257	0.00091561	5361	0.053941	anomalous
+origin x maf x anomalous	isoqtl_mixed	fillin	0.05-0.1	8133983	11985	1.0702	1.1023	0.0014734	5.1984e+05	0.06391	none
+origin x maf x anomalous	isoqtl_mixed	fillin	0.1-0.2	584568	1334	1.0554	1.0872	0.002282	36094	0.061745	anomalous
+origin x maf x anomalous	isoqtl_mixed	fillin	0.1-0.2	18654252	57159	1.0935	1.1392	0.0030641	1.2798e+06	0.068605	none
+origin x maf x anomalous	isoqtl_mixed	fillin	0.2-0.3	1367477	3696	1.0763	1.1202	0.0027028	91035	0.066572	anomalous
+origin x maf x anomalous	isoqtl_mixed	fillin	0.2-0.3	22906321	101174	1.1045	1.1632	0.0044169	1.6466e+06	0.071885	none
+origin x maf x anomalous	isoqtl_mixed	fillin	0.3-0.4	2008302	8265	1.0891	1.1505	0.0041154	1.4136e+05	0.070389	anomalous
+origin x maf x anomalous	isoqtl_mixed	fillin	0.3-0.4	26155141	147066	1.1207	1.1901	0.0056228	1.9701e+06	0.075325	none
+origin x maf x anomalous	isoqtl_mixed	fillin	0.4-0.5	2696690	12471	1.1	1.1594	0.0046246	1.9306e+05	0.071593	anomalous
+origin x maf x anomalous	isoqtl_mixed	fillin	0.4-0.5	31805907	203179	1.1272	1.2	0.0063881	2.4348e+06	0.076551	none
+origin x maf x anomalous	isoqtl_mixed	fillin	<0.01	4478	0	1.0869	0.97529	0	222	0.049576	none
+origin x maf x anomalous	isoqtl_mixed	v1	0.01-0.05	296949	82	1.0506	1.0536	0.00027614	16676	0.056158	anomalous
+origin x maf x anomalous	isoqtl_mixed	v1	0.01-0.05	305313264	151179	1.0505	1.0675	0.00049516	1.8011e+07	0.058991	none
+origin x maf x anomalous	isoqtl_mixed	v1	0.05-0.1	1405517	868	1.0057	1.0319	0.00061757	77797	0.055351	anomalous
+origin x maf x anomalous	isoqtl_mixed	v1	0.05-0.1	117852406	184680	1.0742	1.1058	0.001567	7.5679e+06	0.064215	none
+origin x maf x anomalous	isoqtl_mixed	v1	0.1-0.2	3612623	6033	1.0457	1.0756	0.00167	2.1994e+05	0.060882	anomalous
+origin x maf x anomalous	isoqtl_mixed	v1	0.1-0.2	122902773	573030	1.1038	1.159	0.0046625	8.7609e+06	0.071283	none
+origin x maf x anomalous	isoqtl_mixed	v1	0.2-0.3	4390213	14721	1.0863	1.1301	0.0033531	2.9828e+05	0.067941	anomalous
+origin x maf x anomalous	isoqtl_mixed	v1	0.2-0.3	76122749	363722	1.1096	1.1675	0.0047781	5.5165e+06	0.072469	none
+origin x maf x anomalous	isoqtl_mixed	v1	0.3-0.4	4343298	19977	1.1064	1.1566	0.0045995	3.0988e+05	0.071347	anomalous
+origin x maf x anomalous	isoqtl_mixed	v1	0.3-0.4	54722062	315301	1.1181	1.1877	0.0057619	4.1027e+06	0.074973	none
+origin x maf x anomalous	isoqtl_mixed	v1	0.4-0.5	3601576	18136	1.109	1.1687	0.0050356	2.6118e+05	0.072518	anomalous
+origin x maf x anomalous	isoqtl_mixed	v1	0.4-0.5	43320495	268957	1.1212	1.1942	0.0062085	3.2895e+06	0.075933	none
+origin x maf x anomalous	isoqtl_mixed	v1	<0.01	46306	93	1.0438	1.0923	0.0020084	2756	0.059517	anomalous
+origin x maf x anomalous	isoqtl_mixed	v1	<0.01	9654103	31249	1.0801	1.1206	0.0032369	6.4299e+05	0.066602	none
+origin x maf x anomalous	sqtl_mixed	fillin	0.01-0.05	39875	0	0.98644	1.0243	0	2215	0.055549	anomalous
+origin x maf x anomalous	sqtl_mixed	fillin	0.01-0.05	9902081	3820	1.0409	1.0545	0.00038578	5.6478e+05	0.057037	none
+origin x maf x anomalous	sqtl_mixed	fillin	0.05-0.1	220218	63	0.98465	0.99001	0.00028608	11010	0.049996	anomalous
+origin x maf x anomalous	sqtl_mixed	fillin	0.05-0.1	17603167	14903	1.0587	1.0767	0.00084661	1.0591e+06	0.060163	none
+origin x maf x anomalous	sqtl_mixed	fillin	0.1-0.2	1263790	2418	1.0368	1.0634	0.0019133	74171	0.058689	anomalous
+origin x maf x anomalous	sqtl_mixed	fillin	0.1-0.2	40466407	80691	1.0706	1.1024	0.001994	2.5934e+06	0.064088	none
+origin x maf x anomalous	sqtl_mixed	fillin	0.2-0.3	2908381	4092	1.0569	1.0772	0.001407	1.763e+05	0.060619	anomalous
+origin x maf x anomalous	sqtl_mixed	fillin	0.2-0.3	49292780	132658	1.0733	1.1123	0.0026912	3.2236e+06	0.065397	none
+origin x maf x anomalous	sqtl_mixed	fillin	0.3-0.4	4319334	10197	1.0688	1.1074	0.0023608	2.8001e+05	0.064827	anomalous
+origin x maf x anomalous	sqtl_mixed	fillin	0.3-0.4	56341274	181187	1.0853	1.1332	0.0032159	3.8403e+06	0.068161	none
+origin x maf x anomalous	sqtl_mixed	fillin	0.4-0.5	5766636	15056	1.0834	1.1217	0.0026109	3.836e+05	0.066521	anomalous
+origin x maf x anomalous	sqtl_mixed	fillin	0.4-0.5	68247903	264852	1.0953	1.1486	0.0038807	4.7877e+06	0.070152	none
+origin x maf x anomalous	sqtl_mixed	fillin	<0.01	7248	0	0.83499	0.93817	0	298	0.041115	none
+origin x maf x anomalous	sqtl_mixed	v1	0.01-0.05	604170	43	1.0154	1.0207	7.1172e-05	31730	0.052518	anomalous
+origin x maf x anomalous	sqtl_mixed	v1	0.01-0.05	656198670	174789	1.0375	1.0459	0.00026637	3.6786e+07	0.056059	none
+origin x maf x anomalous	sqtl_mixed	v1	0.05-0.1	2951009	731	0.99582	1.0093	0.00024771	1.5428e+05	0.052281	anomalous
+origin x maf x anomalous	sqtl_mixed	v1	0.05-0.1	253151459	219092	1.0561	1.0742	0.00086546	1.52e+07	0.060042	none
+origin x maf x anomalous	sqtl_mixed	v1	0.1-0.2	7695512	6468	1.0276	1.045	0.00084049	4.3632e+05	0.056698	anomalous
+origin x maf x anomalous	sqtl_mixed	v1	0.1-0.2	266119185	651273	1.0713	1.1043	0.0024473	1.7092e+07	0.064228	none
+origin x maf x anomalous	sqtl_mixed	v1	0.2-0.3	9407568	15026	1.0569	1.0864	0.0015972	5.82e+05	0.061865	anomalous
+origin x maf x anomalous	sqtl_mixed	v1	0.2-0.3	164677982	465649	1.0779	1.1174	0.0028276	1.0878e+07	0.066058	none
+origin x maf x anomalous	sqtl_mixed	v1	0.3-0.4	9331735	26922	1.0689	1.1065	0.002885	6.0254e+05	0.064569	anomalous
+origin x maf x anomalous	sqtl_mixed	v1	0.3-0.4	117881004	437652	1.0869	1.1338	0.0037127	8.0428e+06	0.068228	none
+origin x maf x anomalous	sqtl_mixed	v1	0.4-0.5	7728629	20821	1.0847	1.1167	0.002694	5.1069e+05	0.066077	anomalous
+origin x maf x anomalous	sqtl_mixed	v1	0.4-0.5	93913075	346396	1.0919	1.1396	0.0036885	6.4854e+06	0.069057	none
+origin x maf x anomalous	sqtl_mixed	v1	<0.01	87970	77	1.0475	1.0872	0.0008753	5648	0.064204	anomalous
+origin x maf x anomalous	sqtl_mixed	v1	<0.01	18264346	39417	1.0626	1.0907	0.0021581	1.1441e+06	0.062643	none
+origin x maf x flag	eqtl_eur	fillin	0.01-0.05	1646802	635	1.0552	1.0809	0.0003856	1.0025e+05	0.060875	0
+origin x maf x flag	eqtl_eur	fillin	0.01-0.05	17211	1	0.92345	1.0009	5.8102e-05	891	0.051769	2
+origin x maf x flag	eqtl_eur	fillin	0.01-0.05	98	0	0.59602	0.69908	0	1	0.010204	3
+origin x maf x flag	eqtl_eur	fillin	0.05-0.1	2077099	2038	1.0645	1.1159	0.00098118	1.3712e+05	0.066014	0
+origin x maf x flag	eqtl_eur	fillin	0.05-0.1	190	0	0.78723	1.1648	0	16	0.084211	1
+origin x maf x flag	eqtl_eur	fillin	0.05-0.1	33119	7	1.0252	1.0812	0.00021136	1923	0.058063	2
+origin x maf x flag	eqtl_eur	fillin	0.05-0.1	8193	1	0.8526	0.86701	0.00012206	360	0.04394	3
+origin x maf x flag	eqtl_eur	fillin	0.1-0.2	4685178	13116	1.0924	1.1356	0.0027995	3.2097e+05	0.068507	0
+origin x maf x flag	eqtl_eur	fillin	0.1-0.2	37524	70	1.0162	1.0546	0.0018655	2249	0.059935	1
+origin x maf x flag	eqtl_eur	fillin	0.1-0.2	93491	218	1.0511	1.0754	0.0023318	5760	0.06161	2
+origin x maf x flag	eqtl_eur	fillin	0.1-0.2	43034	10	0.8758	0.95512	0.00023237	2065	0.047985	3
+origin x maf x flag	eqtl_eur	fillin	0.2-0.3	5807734	22982	1.1156	1.1715	0.0039571	4.2304e+05	0.072842	0
+origin x maf x flag	eqtl_eur	fillin	0.2-0.3	106030	166	1.0477	1.0907	0.0015656	6646	0.06268	1
+origin x maf x flag	eqtl_eur	fillin	0.2-0.3	169503	518	1.0972	1.1511	0.003056	11909	0.070258	2
+origin x maf x flag	eqtl_eur	fillin	0.2-0.3	79698	108	1.0461	1.0542	0.0013551	4714	0.059148	3
+origin x maf x flag	eqtl_eur	fillin	0.3-0.4	6755666	32098	1.1152	1.1821	0.0047513	5.0215e+05	0.07433	0
+origin x maf x flag	eqtl_eur	fillin	0.3-0.4	154823	366	1.0882	1.1159	0.002364	10254	0.06623	1
+origin x maf x flag	eqtl_eur	fillin	0.3-0.4	260972	1086	1.0984	1.1588	0.0041614	18581	0.071199	2
+origin x maf x flag	eqtl_eur	fillin	0.3-0.4	113816	399	1.0702	1.1278	0.0035057	7711	0.06775	3
+origin x maf x flag	eqtl_eur	fillin	0.4-0.5	7873332	47867	1.1275	1.2171	0.0060796	6.1883e+05	0.078598	0
+origin x maf x flag	eqtl_eur	fillin	0.4-0.5	219386	730	1.1054	1.1496	0.0033275	15340	0.069922	1
+origin x maf x flag	eqtl_eur	fillin	0.4-0.5	340532	1656	1.1452	1.1991	0.004863	25902	0.076063	2
+origin x maf x flag	eqtl_eur	fillin	0.4-0.5	148092	344	1.1388	1.1764	0.0023229	10863	0.073353	3
+origin x maf x flag	eqtl_eur	fillin	<0.01	11885	0	1.0726	1.1087	0	706	0.059403	0
+origin x maf x flag	eqtl_eur	fillin	<0.01	125	0	0.43167	0.47481	0		0	2
+origin x maf x flag	eqtl_eur	v1	0.01-0.05	40947770	15435	1.0412	1.0683	0.00037694	2.4301e+06	0.059347	0
+origin x maf x flag	eqtl_eur	v1	0.01-0.05	254292	42	0.96669	1.0142	0.00016516	13567	0.053352	2
+origin x maf x flag	eqtl_eur	v1	0.01-0.05	1110	0	0.96221	0.89238	0	48	0.043243	3
+origin x maf x flag	eqtl_eur	v1	0.05-0.1	23723892	31740	1.0626	1.1013	0.0013379	1.514e+06	0.063818	0
+origin x maf x flag	eqtl_eur	v1	0.05-0.1	264	0	0.99447	0.82641	0	6	0.022727	1
+origin x maf x flag	eqtl_eur	v1	0.05-0.1	268555	156	0.96599	1.0265	0.00058089	14855	0.055315	2
+origin x maf x flag	eqtl_eur	v1	0.05-0.1	82223	43	0.85295	0.91416	0.00052297	3556	0.043248	3
+origin x maf x flag	eqtl_eur	v1	0.1-0.2	28327774	87158	1.0923	1.1452	0.0030768	1.9734e+06	0.069663	0
+origin x maf x flag	eqtl_eur	v1	0.1-0.2	161856	203	0.99502	1.0394	0.0012542	9072	0.05605	1
+origin x maf x flag	eqtl_eur	v1	0.1-0.2	458234	955	1.0692	1.1154	0.0020841	29677	0.064764	2
+origin x maf x flag	eqtl_eur	v1	0.1-0.2	313776	83	0.90233	0.94661	0.00026452	14622	0.0466	3
+origin x maf x flag	eqtl_eur	v1	0.2-0.3	18204283	104159	1.1185	1.1901	0.0057217	1.3753e+06	0.07555	0
+origin x maf x flag	eqtl_eur	v1	0.2-0.3	339973	580	1.0702	1.0965	0.001706	21757	0.063996	1
+origin x maf x flag	eqtl_eur	v1	0.2-0.3	509580	1642	1.1009	1.1529	0.0032223	36041	0.070727	2
+origin x maf x flag	eqtl_eur	v1	0.2-0.3	302718	308	1.0271	1.0545	0.0010174	17640	0.058272	3
+origin x maf x flag	eqtl_eur	v1	0.3-0.4	13517740	70278	1.1255	1.1944	0.0051989	1.0261e+06	0.075905	0
+origin x maf x flag	eqtl_eur	v1	0.3-0.4	348749	970	1.1028	1.1375	0.0027814	23922	0.068594	1
+origin x maf x flag	eqtl_eur	v1	0.3-0.4	461779	1644	1.0899	1.1379	0.0035601	31891	0.069061	2
+origin x maf x flag	eqtl_eur	v1	0.3-0.4	247621	461	1.0713	1.1296	0.0018617	16646	0.067224	3
+origin x maf x flag	eqtl_eur	v1	0.4-0.5	10718020	62629	1.1323	1.2093	0.0058433	8.3149e+05	0.077579	0
+origin x maf x flag	eqtl_eur	v1	0.4-0.5	291636	1034	1.1297	1.1625	0.0035455	20782	0.07126	1
+origin x maf x flag	eqtl_eur	v1	0.4-0.5	442367	2895	1.1486	1.2402	0.0065443	35852	0.081046	2
+origin x maf x flag	eqtl_eur	v1	0.4-0.5	199460	550	1.1498	1.1776	0.0027574	14383	0.07211	3
+origin x maf x flag	eqtl_eur	v1	<0.01	2254258	7157	1.08	1.1365	0.0031749	1.5527e+05	0.06888	0
+origin x maf x flag	eqtl_eur	v1	<0.01	2546	4	1.055	1.0638	0.0015711	151	0.059309	1
+origin x maf x flag	eqtl_eur	v1	<0.01	11264	0	0.86914	0.92046	0	604	0.053622	2
+origin x maf x flag	eqtl_eur	v1	<0.01	2144	1	0.88138	0.93065	0.00046642	96	0.044776	3
+origin x maf x flag	eqtl_mixed	fillin	0.01-0.05	1147041	2945	1.112	1.1701	0.0025675	80776	0.070421	0
+origin x maf x flag	eqtl_mixed	fillin	0.01-0.05	4675	0	0.9343	1.0008	0	254	0.054332	2
+origin x maf x flag	eqtl_mixed	fillin	0.01-0.05	52	0	0.96777	0.94056	0	1	0.019231	3
+origin x maf x flag	eqtl_mixed	fillin	0.05-0.1	2072221	6030	1.1269	1.1716	0.0029099	1.4997e+05	0.072372	0
+origin x maf x flag	eqtl_mixed	fillin	0.05-0.1	792	2	1.0929	1.163	0.0025253	59	0.074495	1
+origin x maf x flag	eqtl_mixed	fillin	0.05-0.1	17853	17	1.0934	1.103	0.00095222	1182	0.066207	2
+origin x maf x flag	eqtl_mixed	fillin	0.05-0.1	8536	3	1.0067	1.0039	0.00035145	447	0.052366	3
+origin x maf x flag	eqtl_mixed	fillin	0.1-0.2	4737960	25097	1.1423	1.2158	0.005297	3.6944e+05	0.077974	0
+origin x maf x flag	eqtl_mixed	fillin	0.1-0.2	29598	195	1.0856	1.2075	0.0065883	2282	0.0771	1
+origin x maf x flag	eqtl_mixed	fillin	0.1-0.2	79092	353	1.1349	1.2015	0.0044632	6105	0.077189	2
+origin x maf x flag	eqtl_mixed	fillin	0.1-0.2	42089	47	1.0463	1.063	0.0011167	2472	0.058733	3
+origin x maf x flag	eqtl_mixed	fillin	0.2-0.3	5772629	42629	1.1711	1.2621	0.0073847	4.8235e+05	0.083559	0
+origin x maf x flag	eqtl_mixed	fillin	0.2-0.3	91492	414	1.1472	1.19	0.004525	6876	0.075154	1
+origin x maf x flag	eqtl_mixed	fillin	0.2-0.3	170880	1079	1.1222	1.2231	0.0063144	13451	0.078716	2
+origin x maf x flag	eqtl_mixed	fillin	0.2-0.3	80466	223	1.1067	1.1901	0.0027714	6079	0.075547	3
+origin x maf x flag	eqtl_mixed	fillin	0.3-0.4	6617897	63942	1.1814	1.2998	0.009662	5.8189e+05	0.087927	0
+origin x maf x flag	eqtl_mixed	fillin	0.3-0.4	143735	1135	1.1532	1.2317	0.0078965	11514	0.080106	1
+origin x maf x flag	eqtl_mixed	fillin	0.3-0.4	267495	2196	1.1463	1.2607	0.0082095	22383	0.083676	2
+origin x maf x flag	eqtl_mixed	fillin	0.3-0.4	98507	473	1.1845	1.2429	0.0048017	7960	0.080806	3
+origin x maf x flag	eqtl_mixed	fillin	0.4-0.5	7946986	85250	1.1924	1.3205	0.010727	7.1579e+05	0.09007	0
+origin x maf x flag	eqtl_mixed	fillin	0.4-0.5	198421	1416	1.1708	1.2647	0.0071363	16549	0.083403	1
+origin x maf x flag	eqtl_mixed	fillin	0.4-0.5	361664	3407	1.1629	1.2639	0.0094203	30493	0.084313	2
+origin x maf x flag	eqtl_mixed	fillin	0.4-0.5	115921	757	1.1559	1.2577	0.0065303	9575	0.082599	3
+origin x maf x flag	eqtl_mixed	fillin	<0.01	1316	0	0.89445	1.1399	0	90	0.068389	0
+origin x maf x flag	eqtl_mixed	v1	0.01-0.05	76235551	75646	1.0731	1.1033	0.00099227	4.8606e+06	0.063758	0
+origin x maf x flag	eqtl_mixed	v1	0.01-0.05	75134	52	1.0419	1.0683	0.0006921	4464	0.059414	2
+origin x maf x flag	eqtl_mixed	v1	0.01-0.05	565	0	0.91418	1.0159	0	20	0.035398	3
+origin x maf x flag	eqtl_mixed	v1	0.05-0.1	29543537	83713	1.1123	1.1699	0.0028335	2.1346e+06	0.072254	0
+origin x maf x flag	eqtl_mixed	v1	0.05-0.1	5123	2	1.0218	1.0866	0.0003904	339	0.066172	1
+origin x maf x flag	eqtl_mixed	v1	0.05-0.1	251892	369	1.0481	1.0913	0.0014649	16050	0.063718	2
+origin x maf x flag	eqtl_mixed	v1	0.05-0.1	96873	61	0.97018	0.99258	0.00062969	5011	0.051728	3
+origin x maf x flag	eqtl_mixed	v1	0.1-0.2	31121012	233520	1.1495	1.2404	0.0075036	2.5305e+06	0.081312	0
+origin x maf x flag	eqtl_mixed	v1	0.1-0.2	168119	682	1.0707	1.1356	0.0040567	11731	0.069778	1
+origin x maf x flag	eqtl_mixed	v1	0.1-0.2	436247	1482	1.1447	1.1844	0.0033972	32166	0.073733	2
+origin x maf x flag	eqtl_mixed	v1	0.1-0.2	304694	530	1.0306	1.0764	0.0017395	18667	0.061265	3
+origin x maf x flag	eqtl_mixed	v1	0.2-0.3	19254661	157198	1.1703	1.2725	0.0081642	1.6345e+06	0.08489	0
+origin x maf x flag	eqtl_mixed	v1	0.2-0.3	334241	1813	1.1337	1.2131	0.0054242	25806	0.077208	1
+origin x maf x flag	eqtl_mixed	v1	0.2-0.3	515203	3618	1.1564	1.2366	0.0070225	41659	0.080859	2
+origin x maf x flag	eqtl_mixed	v1	0.2-0.3	245512	826	1.0915	1.1662	0.0033644	17754	0.072314	3
+origin x maf x flag	eqtl_mixed	v1	0.3-0.4	13798577	134219	1.1847	1.3032	0.009727	1.2176e+06	0.088244	0
+origin x maf x flag	eqtl_mixed	v1	0.3-0.4	326967	2133	1.1599	1.2471	0.0065236	26926	0.082351	1
+origin x maf x flag	eqtl_mixed	v1	0.3-0.4	564120	5185	1.1887	1.2787	0.0091913	48434	0.085858	2
+origin x maf x flag	eqtl_mixed	v1	0.3-0.4	197061	1274	1.148	1.2215	0.006465	15669	0.079513	3
+origin x maf x flag	eqtl_mixed	v1	0.4-0.5	10846577	117143	1.1912	1.3159	0.0108	9.717e+05	0.089586	0
+origin x maf x flag	eqtl_mixed	v1	0.4-0.5	277533	2118	1.1637	1.2667	0.0076315	23388	0.084271	1
+origin x maf x flag	eqtl_mixed	v1	0.4-0.5	465693	4481	1.1759	1.3033	0.0096222	41182	0.088432	2
+origin x maf x flag	eqtl_mixed	v1	0.4-0.5	152726	1151	1.1429	1.2444	0.0075364	12377	0.081041	3
+origin x maf x flag	eqtl_mixed	v1	<0.01	2362009	13015	1.1196	1.1864	0.0055101	1.7707e+05	0.074965	0
+origin x maf x flag	eqtl_mixed	v1	<0.01	2485	15	1.0565	1.1579	0.0060362	184	0.074044	1
+origin x maf x flag	eqtl_mixed	v1	<0.01	7604	17	0.99251	1.0032	0.0022357	435	0.057207	2
+origin x maf x flag	eqtl_mixed	v1	<0.01	1765	6	0.87372	0.96327	0.0033994	88	0.049858	3
+origin x maf x flag	eqtl_tri1	fillin	0.01-0.05	1504899	383	1.0076	1.0434	0.0002545	84884	0.056405	0
+origin x maf x flag	eqtl_tri1	fillin	0.01-0.05	16132	0	0.97669	1.0328	0	794	0.049219	2
+origin x maf x flag	eqtl_tri1	fillin	0.05-0.1	2157439	1081	1.0478	1.0672	0.00050106	1.2876e+05	0.059683	0
+origin x maf x flag	eqtl_tri1	fillin	0.05-0.1	909	0	1.31	1.1936	0	66	0.072607	1
+origin x maf x flag	eqtl_tri1	fillin	0.05-0.1	32923	13	0.9956	1.0082	0.00039486	1753	0.053245	2
+origin x maf x flag	eqtl_tri1	fillin	0.05-0.1	448	0	1.0641	1.0299	0	27	0.060268	3
+origin x maf x flag	eqtl_tri1	fillin	0.1-0.2	4656965	6460	1.0645	1.103	0.0013872	2.9704e+05	0.063784	0
+origin x maf x flag	eqtl_tri1	fillin	0.1-0.2	27037	14	1.0814	1.1135	0.00051781	1769	0.065429	1
+origin x maf x flag	eqtl_tri1	fillin	0.1-0.2	99614	74	1.0441	1.0637	0.00074287	5824	0.058466	2
+origin x maf x flag	eqtl_tri1	fillin	0.1-0.2	23149	11	0.97151	1.0344	0.00047518	1328	0.057367	3
+origin x maf x flag	eqtl_tri1	fillin	0.2-0.3	5926952	13086	1.0835	1.1181	0.0022079	3.9253e+05	0.066228	0
+origin x maf x flag	eqtl_tri1	fillin	0.2-0.3	101903	22	1.0252	1.0764	0.00021589	6258	0.061411	1
+origin x maf x flag	eqtl_tri1	fillin	0.2-0.3	176593	231	1.0619	1.0998	0.0013081	11188	0.063355	2
+origin x maf x flag	eqtl_tri1	fillin	0.2-0.3	80201	68	0.99774	1.0457	0.00084787	4541	0.05662	3
+origin x maf x flag	eqtl_tri1	fillin	0.3-0.4	6597433	16560	1.0974	1.1352	0.0025101	4.4837e+05	0.067961	0
+origin x maf x flag	eqtl_tri1	fillin	0.3-0.4	169405	90	1.0451	1.0759	0.00053127	10318	0.060907	1
+origin x maf x flag	eqtl_tri1	fillin	0.3-0.4	261410	415	1.0923	1.1216	0.0015875	17132	0.065537	2
+origin x maf x flag	eqtl_tri1	fillin	0.3-0.4	129550	65	1.0489	1.0485	0.00050174	7283	0.056218	3
+origin x maf x flag	eqtl_tri1	fillin	0.4-0.5	7698412	25007	1.1024	1.1541	0.0032483	5.4502e+05	0.070797	0
+origin x maf x flag	eqtl_tri1	fillin	0.4-0.5	218699	92	1.0354	1.0531	0.00042067	12405	0.056722	1
+origin x maf x flag	eqtl_tri1	fillin	0.4-0.5	325942	620	1.0995	1.1515	0.0019022	22999	0.070562	2
+origin x maf x flag	eqtl_tri1	fillin	0.4-0.5	159583	58	1.0589	1.0556	0.00036345	9226	0.057813	3
+origin x maf x flag	eqtl_tri1	fillin	<0.01	315596	60	0.64615	0.96781	0.00019012	16560	0.052472	0
+origin x maf x flag	eqtl_tri1	fillin	<0.01	2339	0	1.0237	0.9957	0	150	0.06413	2
+origin x maf x flag	eqtl_tri1	v1	0.01-0.05	36320582	6237	1.013	1.0428	0.00017172	2.0511e+06	0.056473	0
+origin x maf x flag	eqtl_tri1	v1	0.01-0.05	68	0	2.523	0.94236	0		0	1
+origin x maf x flag	eqtl_tri1	v1	0.01-0.05	183790	35	0.99146	1.0212	0.00019043	9857	0.053632	2
+origin x maf x flag	eqtl_tri1	v1	0.01-0.05	93	0	0.92157	1.0368	0	4	0.043011	3
+origin x maf x flag	eqtl_tri1	v1	0.05-0.1	23831485	15091	1.0455	1.0708	0.00063324	1.4224e+06	0.059684	0
+origin x maf x flag	eqtl_tri1	v1	0.05-0.1	11543	2	1.2983	1.3951	0.00017327	1129	0.097808	1
+origin x maf x flag	eqtl_tri1	v1	0.05-0.1	270766	54	0.98581	1.0133	0.00019943	14176	0.052355	2
+origin x maf x flag	eqtl_tri1	v1	0.05-0.1	5195	1	0.97169	0.97436	0.00019249	259	0.049856	3
+origin x maf x flag	eqtl_tri1	v1	0.1-0.2	27481058	35907	1.0636	1.0956	0.0013066	1.7325e+06	0.063044	0
+origin x maf x flag	eqtl_tri1	v1	0.1-0.2	128492	80	1.1227	1.1622	0.00062261	8915	0.069382	1
+origin x maf x flag	eqtl_tri1	v1	0.1-0.2	510945	459	1.044	1.0729	0.00089834	30445	0.059586	2
+origin x maf x flag	eqtl_tri1	v1	0.1-0.2	161814	15	0.9507	0.99118	9.2699e-05	8141	0.050311	3
+origin x maf x flag	eqtl_tri1	v1	0.2-0.3	18564136	74108	1.0894	1.1419	0.003992	1.2896e+06	0.069466	0
+origin x maf x flag	eqtl_tri1	v1	0.2-0.3	338078	151	1.0225	1.0601	0.00044664	19834	0.058667	1
+origin x maf x flag	eqtl_tri1	v1	0.2-0.3	486153	597	1.0559	1.0912	0.001228	30268	0.06226	2
+origin x maf x flag	eqtl_tri1	v1	0.2-0.3	322142	41	0.97861	1.0041	0.00012727	16903	0.052471	3
+origin x maf x flag	eqtl_tri1	v1	0.3-0.4	13079189	37673	1.091	1.1407	0.0028804	9.0174e+05	0.068945	0
+origin x maf x flag	eqtl_tri1	v1	0.3-0.4	350169	224	1.0183	1.0404	0.00063969	19730	0.056344	1
+origin x maf x flag	eqtl_tri1	v1	0.3-0.4	449056	551	1.0582	1.0896	0.001227	27978	0.062304	2
+origin x maf x flag	eqtl_tri1	v1	0.3-0.4	331827	82	0.99542	1.0214	0.00024712	17792	0.053618	3
+origin x maf x flag	eqtl_tri1	v1	0.4-0.5	10685876	32633	1.1023	1.1478	0.0030538	7.4928e+05	0.070118	0
+origin x maf x flag	eqtl_tri1	v1	0.4-0.5	314128	155	1.0348	1.0523	0.00049343	18017	0.057356	1
+origin x maf x flag	eqtl_tri1	v1	0.4-0.5	455993	1297	1.0884	1.1524	0.0028443	31956	0.07008	2
+origin x maf x flag	eqtl_tri1	v1	0.4-0.5	325837	111	1.0173	1.0281	0.00034066	18075	0.055473	3
+origin x maf x flag	eqtl_tri1	v1	<0.01	7731411	5565	0.78203	1.0168	0.00071979	4.4324e+05	0.05733	0
+origin x maf x flag	eqtl_tri1	v1	<0.01	2546	2	1.0631	1.1199	0.00078555	151	0.059309	1
+origin x maf x flag	eqtl_tri1	v1	<0.01	49368	16	0.6052	0.92292	0.0003241	2230	0.045171	2
+origin x maf x flag	eqtl_tri1	v1	<0.01	2144	1	1.0881	0.99298	0.00046642	98	0.045709	3
+origin x maf x flag	isoqtl_mixed	fillin	0.01-0.05	4552088	4117	1.0656	1.092	0.00090442	2.8429e+05	0.062453	0
+origin x maf x flag	isoqtl_mixed	fillin	0.01-0.05	18105	0	1.0087	1.0217	0	964	0.053245	2
+origin x maf x flag	isoqtl_mixed	fillin	0.01-0.05	108	0	0.99447	1.2823	0	9	0.083333	3
+origin x maf x flag	isoqtl_mixed	fillin	0.05-0.1	8133983	11985	1.0702	1.1023	0.0014734	5.1984e+05	0.06391	0
+origin x maf x flag	isoqtl_mixed	fillin	0.05-0.1	2668	3	1.037	1.0252	0.0011244	158	0.05922	1
+origin x maf x flag	isoqtl_mixed	fillin	0.05-0.1	67301	82	1.018	1.0456	0.0012184	3814	0.056671	2
+origin x maf x flag	isoqtl_mixed	fillin	0.05-0.1	29418	6	0.93681	0.98346	0.00020396	1389	0.047216	3
+origin x maf x flag	isoqtl_mixed	fillin	0.1-0.2	18654252	57159	1.0935	1.1392	0.0030641	1.2798e+06	0.068605	0
+origin x maf x flag	isoqtl_mixed	fillin	0.1-0.2	116504	282	1.0433	1.0955	0.0024205	7447	0.063921	1
+origin x maf x flag	isoqtl_mixed	fillin	0.1-0.2	311734	966	1.0849	1.1154	0.0030988	20218	0.064857	2
+origin x maf x flag	isoqtl_mixed	fillin	0.1-0.2	156330	86	1.0101	1.0248	0.00055012	8429	0.053918	3
+origin x maf x flag	isoqtl_mixed	fillin	0.2-0.3	22906321	101174	1.1045	1.1632	0.0044169	1.6466e+06	0.071885	0
+origin x maf x flag	isoqtl_mixed	fillin	0.2-0.3	361092	919	1.0752	1.1186	0.0025451	23926	0.06626	1
+origin x maf x flag	isoqtl_mixed	fillin	0.2-0.3	679194	2288	1.0831	1.1351	0.0033687	46430	0.06836	2
+origin x maf x flag	isoqtl_mixed	fillin	0.2-0.3	327191	489	1.0632	1.091	0.0014945	20679	0.063202	3
+origin x maf x flag	isoqtl_mixed	fillin	0.3-0.4	26155141	147066	1.1207	1.1901	0.0056228	1.9701e+06	0.075325	0
+origin x maf x flag	isoqtl_mixed	fillin	0.3-0.4	564853	2479	1.0857	1.1444	0.0043888	39373	0.069705	1
+origin x maf x flag	isoqtl_mixed	fillin	0.3-0.4	1046549	4510	1.0853	1.1532	0.0043094	74288	0.070984	2
+origin x maf x flag	isoqtl_mixed	fillin	0.3-0.4	396900	1276	1.1042	1.1519	0.0032149	27702	0.069796	3
+origin x maf x flag	isoqtl_mixed	fillin	0.4-0.5	31805907	203179	1.1272	1.2	0.0063881	2.4348e+06	0.076551	0
+origin x maf x flag	isoqtl_mixed	fillin	0.4-0.5	784802	3321	1.1047	1.1564	0.0042316	55771	0.071064	1
+origin x maf x flag	isoqtl_mixed	fillin	0.4-0.5	1451452	7506	1.1003	1.169	0.0051714	1.0597e+05	0.07301	2
+origin x maf x flag	isoqtl_mixed	fillin	0.4-0.5	460436	1644	1.0912	1.1345	0.0035705	31321	0.068025	3
+origin x maf x flag	isoqtl_mixed	fillin	<0.01	4478	0	1.0869	0.97529	0	222	0.049576	0
+origin x maf x flag	isoqtl_mixed	v1	0.01-0.05	305313264	151179	1.0505	1.0675	0.00049516	1.8011e+07	0.058991	0
+origin x maf x flag	isoqtl_mixed	v1	0.01-0.05	295132	82	1.0517	1.0532	0.00027784	16570	0.056144	2
+origin x maf x flag	isoqtl_mixed	v1	0.01-0.05	1817	0	0.88766	1.1416	0	106	0.058338	3
+origin x maf x flag	isoqtl_mixed	v1	0.05-0.1	117852406	184680	1.0742	1.1058	0.001567	7.5679e+06	0.064215	0
+origin x maf x flag	isoqtl_mixed	v1	0.05-0.1	20819	14	1.0121	1.0284	0.00067246	1170	0.056199	1
+origin x maf x flag	isoqtl_mixed	v1	0.05-0.1	1010740	742	1.0311	1.0522	0.00073412	58037	0.05742	2
+origin x maf x flag	isoqtl_mixed	v1	0.05-0.1	373958	112	0.94336	0.97507	0.0002995	18590	0.049711	3
+origin x maf x flag	isoqtl_mixed	v1	0.1-0.2	122902773	573030	1.1038	1.159	0.0046625	8.7609e+06	0.071283	0
+origin x maf x flag	isoqtl_mixed	v1	0.1-0.2	666799	1279	1.0359	1.0714	0.0019181	40672	0.060996	1
+origin x maf x flag	isoqtl_mixed	v1	0.1-0.2	1745035	3664	1.0807	1.1066	0.0020997	1.1203e+05	0.0642	2
+origin x maf x flag	isoqtl_mixed	v1	0.1-0.2	1200789	1090	1.0013	1.0326	0.00090774	67240	0.055997	3
+origin x maf x flag	isoqtl_mixed	v1	0.2-0.3	76122749	363722	1.1096	1.1675	0.0047781	5.5165e+06	0.072469	0
+origin x maf x flag	isoqtl_mixed	v1	0.2-0.3	1348983	4363	1.092	1.1348	0.0032343	92188	0.068339	1
+origin x maf x flag	isoqtl_mixed	v1	0.2-0.3	2067401	8346	1.0953	1.1469	0.004037	1.4499e+05	0.070132	2
+origin x maf x flag	isoqtl_mixed	v1	0.2-0.3	973829	2012	1.0595	1.0879	0.0020661	61098	0.06274	3
+origin x maf x flag	isoqtl_mixed	v1	0.3-0.4	54722062	315301	1.1181	1.1877	0.0057619	4.1027e+06	0.074973	0
+origin x maf x flag	isoqtl_mixed	v1	0.3-0.4	1294792	4745	1.0982	1.14	0.0036647	89521	0.069139	1
+origin x maf x flag	isoqtl_mixed	v1	0.3-0.4	2257023	12450	1.116	1.1755	0.0055161	1.6638e+05	0.073717	2
+origin x maf x flag	isoqtl_mixed	v1	0.3-0.4	791483	2782	1.0938	1.133	0.0035149	53981	0.068202	3
+origin x maf x flag	isoqtl_mixed	v1	0.4-0.5	43320495	268957	1.1212	1.1942	0.0062085	3.2895e+06	0.075933	0
+origin x maf x flag	isoqtl_mixed	v1	0.4-0.5	1118616	4479	1.1005	1.1538	0.0040041	78968	0.070594	1
+origin x maf x flag	isoqtl_mixed	v1	0.4-0.5	1860991	11284	1.1158	1.1849	0.0060634	1.389e+05	0.07464	2
+origin x maf x flag	isoqtl_mixed	v1	0.4-0.5	621969	2373	1.1043	1.1501	0.0038153	43307	0.069629	3
+origin x maf x flag	isoqtl_mixed	v1	<0.01	9654103	31249	1.0801	1.1206	0.0032369	6.4299e+05	0.066602	0
+origin x maf x flag	isoqtl_mixed	v1	<0.01	10449	56	1.1649	1.2508	0.0053594	832	0.079625	1
+origin x maf x flag	isoqtl_mixed	v1	<0.01	28638	33	1.0047	1.0461	0.0011523	1496	0.052238	2
+origin x maf x flag	isoqtl_mixed	v1	<0.01	7219	4	1.034	1.0737	0.00055409	428	0.059288	3
+origin x maf x flag	sqtl_mixed	fillin	0.01-0.05	9902081	3820	1.0409	1.0545	0.00038578	5.6478e+05	0.057037	0
+origin x maf x flag	sqtl_mixed	fillin	0.01-0.05	39604	0	0.98657	1.0247	0	2203	0.055626	2
+origin x maf x flag	sqtl_mixed	fillin	0.01-0.05	271	0	0.96245	0.98509	0	12	0.04428	3
+origin x maf x flag	sqtl_mixed	fillin	0.05-0.1	17603167	14903	1.0587	1.0767	0.00084661	1.0591e+06	0.060163	0
+origin x maf x flag	sqtl_mixed	fillin	0.05-0.1	6632	5	1.0618	1.0183	0.00075392	359	0.054131	1
+origin x maf x flag	sqtl_mixed	fillin	0.05-0.1	147063	54	1.011	1.013	0.00036719	7869	0.053508	2
+origin x maf x flag	sqtl_mixed	fillin	0.05-0.1	66523	4	0.92149	0.93687	6.013e-05	2782	0.04182	3
+origin x maf x flag	sqtl_mixed	fillin	0.1-0.2	40466407	80691	1.0706	1.1024	0.001994	2.5934e+06	0.064088	0
+origin x maf x flag	sqtl_mixed	fillin	0.1-0.2	251387	785	1.0633	1.0793	0.0031227	15428	0.061372	1
+origin x maf x flag	sqtl_mixed	fillin	0.1-0.2	667457	1531	1.0414	1.0761	0.0022938	40194	0.06022	2
+origin x maf x flag	sqtl_mixed	fillin	0.1-0.2	344946	102	1.0091	1.0268	0.0002957	18549	0.053774	3
+origin x maf x flag	sqtl_mixed	fillin	0.2-0.3	49292780	132658	1.0733	1.1123	0.0026912	3.2236e+06	0.065397	0
+origin x maf x flag	sqtl_mixed	fillin	0.2-0.3	764651	878	1.0543	1.0706	0.0011482	45307	0.059252	1
+origin x maf x flag	sqtl_mixed	fillin	0.2-0.3	1452989	2373	1.0662	1.0945	0.0016332	91551	0.063009	2
+origin x maf x flag	sqtl_mixed	fillin	0.2-0.3	690741	841	1.0404	1.0499	0.0012175	39446	0.057107	3
+origin x maf x flag	sqtl_mixed	fillin	0.3-0.4	56341274	181187	1.0853	1.1332	0.0032159	3.8403e+06	0.068161	0
+origin x maf x flag	sqtl_mixed	fillin	0.3-0.4	1218505	2576	1.0558	1.0936	0.0021141	77517	0.063616	1
+origin x maf x flag	sqtl_mixed	fillin	0.3-0.4	2252107	5789	1.0788	1.1219	0.0025705	1.4924e+05	0.066266	2
+origin x maf x flag	sqtl_mixed	fillin	0.3-0.4	848722	1832	1.0613	1.0892	0.0021585	53255	0.062747	3
+origin x maf x flag	sqtl_mixed	fillin	0.4-0.5	68247903	264852	1.0953	1.1486	0.0038807	4.7877e+06	0.070152	0
+origin x maf x flag	sqtl_mixed	fillin	0.4-0.5	1675057	4354	1.0737	1.1043	0.0025993	1.0752e+05	0.064189	1
+origin x maf x flag	sqtl_mixed	fillin	0.4-0.5	3110574	8826	1.0875	1.1358	0.0028374	2.13e+05	0.068478	2
+origin x maf x flag	sqtl_mixed	fillin	0.4-0.5	981005	1876	1.0872	1.1069	0.0019123	63076	0.064297	3
+origin x maf x flag	sqtl_mixed	fillin	<0.01	7248	0	0.83499	0.93817	0	298	0.041115	0
+origin x maf x flag	sqtl_mixed	v1	0.01-0.05	656198670	174789	1.0375	1.0459	0.00026637	3.6786e+07	0.056059	0
+origin x maf x flag	sqtl_mixed	v1	0.01-0.05	600005	43	1.0158	1.0208	7.1666e-05	31535	0.052558	2
+origin x maf x flag	sqtl_mixed	v1	0.01-0.05	4165	0	0.95497	1.0042	0	195	0.046819	3
+origin x maf x flag	sqtl_mixed	v1	0.05-0.1	253151459	219092	1.0561	1.0742	0.00086546	1.52e+07	0.060042	0
+origin x maf x flag	sqtl_mixed	v1	0.05-0.1	38558	8	0.91048	0.96057	0.00020748	1693	0.043908	1
+origin x maf x flag	sqtl_mixed	v1	0.05-0.1	2154249	592	1.0138	1.0251	0.00027481	1.1682e+05	0.054227	2
+origin x maf x flag	sqtl_mixed	v1	0.05-0.1	758202	131	0.95312	0.96604	0.00017278	35769	0.047176	3
+origin x maf x flag	sqtl_mixed	v1	0.1-0.2	266119185	651273	1.0713	1.1043	0.0024473	1.7092e+07	0.064228	0
+origin x maf x flag	sqtl_mixed	v1	0.1-0.2	1409050	1510	1.0322	1.0558	0.0010716	81992	0.05819	1
+origin x maf x flag	sqtl_mixed	v1	0.1-0.2	3713312	3851	1.0471	1.0627	0.0010371	2.1863e+05	0.058878	2
+origin x maf x flag	sqtl_mixed	v1	0.1-0.2	2573150	1107	0.99714	1.0135	0.00043021	1.3569e+05	0.052734	3
+origin x maf x flag	sqtl_mixed	v1	0.2-0.3	164677982	465649	1.0779	1.1174	0.0028276	1.0878e+07	0.066058	0
+origin x maf x flag	sqtl_mixed	v1	0.2-0.3	2839813	4302	1.0658	1.0955	0.0015149	1.7897e+05	0.06302	1
+origin x maf x flag	sqtl_mixed	v1	0.2-0.3	4437190	8571	1.0632	1.0954	0.0019316	2.7986e+05	0.063072	2
+origin x maf x flag	sqtl_mixed	v1	0.2-0.3	2130565	2153	1.0325	1.0565	0.0010105	1.2317e+05	0.057809	3
+origin x maf x flag	sqtl_mixed	v1	0.3-0.4	117881004	437652	1.0869	1.1338	0.0037127	8.0428e+06	0.068228	0
+origin x maf x flag	sqtl_mixed	v1	0.3-0.4	2780092	5054	1.0644	1.1061	0.0018179	1.7921e+05	0.064462	1
+origin x maf x flag	sqtl_mixed	v1	0.3-0.4	4858791	18757	1.0697	1.1058	0.0038604	3.1359e+05	0.064541	2
+origin x maf x flag	sqtl_mixed	v1	0.3-0.4	1692852	3111	1.0737	1.1088	0.0018377	1.0974e+05	0.064826	3
+origin x maf x flag	sqtl_mixed	v1	0.4-0.5	93913075	346396	1.0919	1.1396	0.0036885	6.4854e+06	0.069057	0
+origin x maf x flag	sqtl_mixed	v1	0.4-0.5	2386932	5598	1.0769	1.1083	0.0023453	1.5351e+05	0.064312	1
+origin x maf x flag	sqtl_mixed	v1	0.4-0.5	4040293	12290	1.0887	1.1248	0.0030419	2.7333e+05	0.067651	2
+origin x maf x flag	sqtl_mixed	v1	0.4-0.5	1301404	2933	1.0863	1.1075	0.0022537	83847	0.064428	3
+origin x maf x flag	sqtl_mixed	v1	<0.01	18264346	39417	1.0626	1.0907	0.0021581	1.1441e+06	0.062643	0
+origin x maf x flag	sqtl_mixed	v1	<0.01	21652	37	1.1241	1.2201	0.0017088	1702	0.078607	1
+origin x maf x flag	sqtl_mixed	v1	<0.01	52731	35	1.011	1.0234	0.00066375	3004	0.056968	2
+origin x maf x flag	sqtl_mixed	v1	<0.01	13587	5	1.0806	1.1473	0.000368	942	0.069331	3

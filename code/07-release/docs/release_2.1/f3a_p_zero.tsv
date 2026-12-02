@@ -1,0 +1,45 @@
+table	source	rows_in	rows_out	rows_p_zero	features	features_min_p_zero	features_min_p_lt_1e300	min_positive_p	origin_of_zero
+eqtl_afr	v1_build_log	194312729	194049581	0					
+eqtl_amr	v1_build_log	162775716	162554714	0					
+eqtl_eur	v1_build_log	142608240	142393884	0					
+eqtl_female	v1_build_log	187820592	187591481	0					
+eqtl_male	v1_build_log	187820592	187591481	0					
+eqtl_mixed	v1_build_log	187820592	187591481	0					
+eqtl_tri1	v1_build_log	142608240	142393884	0					
+eqtl_tri2	v1_build_log	142608240	142393884	0					
+isoqtl_afr	v1_build_log	773855316	772847685	0					
+isoqtl_amr	v1_build_log	648327533	647483505	0					
+isoqtl_eur	v1_build_log	567708282	566888996	0					
+isoqtl_mixed	v1_build_log	748456165	747584334	0					
+isoqtl_tri1	v1_build_log	567708282	566888996	0					
+isoqtl_tri2	v1_build_log	567708282	566888996	0					
+sqtl_afr	v1_build_log	1665193433	1662848756	0					
+sqtl_amr	v1_build_log	1394740865	1392767092	0					
+sqtl_eur	v1_build_log	1222199836	1220291389	0					
+sqtl_female	v1_build_log	1697716100	1695546027	0					
+sqtl_male	v1_build_log	1697716100	1695546027	0					
+sqtl_mixed	v1_build_log	1610057280	1608012314	0					
+sqtl_tri1	v1_build_log	1222199836	1220291389	0					
+sqtl_tri2	v1_build_log	1222199836	1220291389	0					
+eqtl_afr	v2_feature_min_p				31654.0	0.0	0.0	2.1737399999999998e-42	
+eqtl_amr	v2_feature_min_p				31642.0	0.0	0.0	7.48492e-51	
+eqtl_eur	v2_feature_min_p				31636.0	0.0	0.0	1.41993e-94	
+eqtl_female	v2_feature_min_p				31597.0	0.0	0.0	5.27051e-103	
+eqtl_male	v2_feature_min_p				31597.0	0.0	0.0	4.55028e-115	
+eqtl_mixed	v2_feature_min_p				31597.0	0.0	0.0	7.0255099999999995e-230	
+eqtl_tri1	v2_feature_min_p				31636.0	0.0	0.0	4.64602e-73	
+eqtl_tri2	v2_feature_min_p				31636.0	0.0	0.0	6.74437e-46	
+isoqtl_afr	v2_feature_min_p				127185.0	0.0	0.0	1.33731e-47	
+isoqtl_amr	v2_feature_min_p				127178.0	0.0	0.0	1.14947e-54	
+isoqtl_eur	v2_feature_min_p				127156.0	0.0	0.0	8.09318e-85	
+isoqtl_mixed	v2_feature_min_p				127057.0	0.0	0.0	1.0023e-210	
+isoqtl_tri1	v2_feature_min_p				127156.0	0.0	0.0	1.05169e-82	
+isoqtl_tri2	v2_feature_min_p				127156.0	0.0	0.0	4.31124e-45	
+sqtl_afr	v2_feature_min_p				271045.0	0.0	0.0	1.66677e-50	
+sqtl_amr	v2_feature_min_p				270990.0	0.0	0.0	1.67416e-57	
+sqtl_eur	v2_feature_min_p				270960.0	0.0	0.0	2.87932e-102	
+sqtl_female	v2_feature_min_p				270770.0	0.0	0.0	2.21085e-108	
+sqtl_male	v2_feature_min_p				270770.0	0.0	0.0	5.10909e-122	
+sqtl_mixed	v2_feature_min_p				270770.0	0.0	0.0	6.42096e-237	
+sqtl_tri1	v2_feature_min_p				270960.0	0.0	0.0	5.15906e-60	
+sqtl_tri2	v2_feature_min_p				270960.0	0.0	0.0	2.77474e-47	

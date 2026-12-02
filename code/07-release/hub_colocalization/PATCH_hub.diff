@@ -1,0 +1,110 @@
+--- a/scripts/run_coloc.R	2026-11-30 20:26:21
++++ b/scripts/run_coloc.R	2026-11-30 20:26:30
+@@ -65,9 +65,16 @@
+     min_overlap <- number(cfg$min_overlap %or% 0.8, "min_overlap", high = 1)
+     min_association_coverage <- number(cfg$min_association_coverage %or% 0.95,
+                                        "min_association_coverage", high = 1)
++    # Opt-in: apply the variant-overlap minimum only to the listed traits (default both). A caller that passes a
++    # trait's full regional table (e.g. every tested QTL variant, including ones absent from the other trait) can
++    # exempt that trait from the count-based overlap check; its lead + ABF-mass gate still decides coverage.
++    overlap_traits <- cfg$min_overlap_traits %or% c("trait1", "trait2")
++    need(is.character(overlap_traits) && length(overlap_traits) >= 1L && !anyDuplicated(overlap_traits) &&
++           all(overlap_traits %in% c("trait1", "trait2")), "min_overlap_traits must name trait1 and/or trait2")
+     record$config <- cfg
+     record$parameters <- list(p1 = p1, p2 = p2, p12 = p12, p12_grid = grid,
+                               h4_threshold = threshold, min_snps = min_snps, min_overlap = min_overlap,
++                              min_overlap_traits = overlap_traits,
+                               min_association_coverage = min_association_coverage)
+     input_path <- function(path, label) {
+       need(scalar_text(path), paste("Missing input path:", label))
+@@ -120,9 +127,19 @@
+     same <- x$effect_allele == y$effect_allele & x$other_allele == y$other_allele
+     swap <- x$effect_allele == y$other_allele & x$other_allele == y$effect_allele
+     ambiguous <- palindrome(x$effect_allele, x$other_allele)
++    # Opt-in: palindromic SNPs whose strand the caller has verified on BOTH traits (e.g. reference-FASTA
++    # alleles plus an allele-frequency check against the LD panel) may be kept. Default: drop all.
++    verified <- rep(FALSE, length(common))
++    if (!is.null(cfg$verified_palindromes)) {
++      vp_path <- input_path(cfg$verified_palindromes, "verified_palindromes")
++      record$inputs$verified_palindromes <- list(path = vp_path, md5 = unname(tools::md5sum(vp_path)))
++      verified <- ambiguous & common %in% readLines(vp_path)
++      ambiguous <- ambiguous & !verified
++    }
+     keep <- (same | swap) & !ambiguous
+     audit <- data.frame(snp = common, action = ifelse(ambiguous, "drop_palindromic",
+-      ifelse(same, "keep", ifelse(swap, "flip_trait2", "drop_allele_mismatch"))))
++      ifelse(same, ifelse(verified, "keep_verified_palindrome", "keep"),
++      ifelse(swap, ifelse(verified, "flip_trait2_verified_palindrome", "flip_trait2"), "drop_allele_mismatch"))))
+     for (id in setdiff(a$data$snp, common)) audit <- rbind(audit, data.frame(snp = id, action = "trait1_only"))
+     for (id in setdiff(b$data$snp, common)) audit <- rbind(audit, data.frame(snp = id, action = "trait2_only"))
+     y$beta[swap] <- -y$beta[swap]
+@@ -131,7 +148,8 @@
+     write_table(audit, file.path(out, "harmonization.tsv"))
+     record$qc <- list(trait1 = a[c("input", "region", "omitted_columns")],
+                       trait2 = b[c("input", "region", "omitted_columns")],
+-                      shared_before_alleles = length(common), retained = nrow(x))
++                      shared_before_alleles = length(common), retained = nrow(x),
++                      verified_palindromes_kept = sum(verified & (same | swap)))
+     dataset <- function(d, spec) {
+       ans <- list(snp = d$snp, position = d$position, beta = d$beta, varbeta = d$se^2,
+                   type = spec$type, N = spec$N)
+@@ -153,25 +171,53 @@
+     }
+     profiles <- list(trait1 = association_profile(a$data, cfg$trait1),
+                      trait2 = association_profile(b$data, cfg$trait2))
++    # Opt-in per-trait proxy gate (association_gate$<trait>): pass if the lead is retained OR a retained SNP has
++    # r2 >= min_proxy_r2 with it. r2 to the lead comes from a caller file (snp, r2) computed from that trait's LD panel;
++    # the file must contain the runner's own lead with r2 = 1. Traits without the key keep the lead + ABF-mass gate.
++    proxy_r2 <- list()
++    for (label in intersect(names(cfg$association_gate %or% list()), names(profiles))) {
++      g <- cfg$association_gate[[label]]
++      required(g, c("proxy_r2_file", "min_proxy_r2"), paste0("association_gate$", label))
++      number(g$min_proxy_r2, "min_proxy_r2", high = 1)
++      pf <- input_path(g$proxy_r2_file, paste0(label, "_proxy_r2"))
++      record$inputs[[paste0(label, "_proxy_r2")]] <- list(path = pf, md5 = unname(tools::md5sum(pf)))
++      pr <- read.delim(pf, colClasses = c(snp = "character", r2 = "numeric"))
++      need(all(c("snp", "r2") %in% names(pr)) && !anyDuplicated(pr$snp) && all(is.finite(pr$r2) & pr$r2 >= 0 & pr$r2 <= 1 + 1e-6),
++           paste("Invalid proxy r2 file for", label))
++      p <- profiles[[label]]
++      need(any(pr$r2[match(p$snp[p$lead], pr$snp)] >= 0.999, na.rm = TRUE),
++           paste("Proxy r2 file for", label, "is not computed against this trait's lead variant"))
++      proxy_r2[[label]] <- pr
++    }
+     check_overlap <- function() {
+       record$qc$retained <<- nrow(x)
+       record$qc$fraction_trait1 <<- nrow(x) / a$region
+       record$qc$fraction_trait2 <<- nrow(x) / b$region
+       need(nrow(x) >= min_snps, "Too few shared variants after QC")
+-      need(min(record$qc$fraction_trait1, record$qc$fraction_trait2) >= min_overlap,
++      overlap <- c(trait1 = record$qc$fraction_trait1, trait2 = record$qc$fraction_trait2)[overlap_traits]
++      need(min(overlap) >= min_overlap,
+            "Insufficient regional variant overlap; inspect missing variants before changing min_overlap")
+       need(nrow(x) * max(p1, p2) < 1, "Region too large for configured per-SNP priors")
+-      coverage <- lapply(profiles, function(p) {
+-        list(lead_snps = p$snp[p$lead], lead_retained = any(p$lead & p$snp %in% x$snp),
+-             abf_mass_retained = sum(p$weight[p$snp %in% x$snp]))
++      coverage <- lapply(names(profiles), function(label) {
++        p <- profiles[[label]]
++        cv <- list(lead_snps = p$snp[p$lead], lead_retained = any(p$lead & p$snp %in% x$snp),
++                   abf_mass_retained = sum(p$weight[p$snp %in% x$snp]), gate = "lead_and_abf_mass")
++        if (!is.null(proxy_r2[[label]])) {
++          r2 <- proxy_r2[[label]]$r2[match(x$snp, proxy_r2[[label]]$snp)]
++          need(!anyNA(r2), paste("Proxy r2 file for", label, "lacks retained variants"))
++          k <- which.max(r2)
++          cv$gate <- "lead_or_proxy"; cv$best_retained_proxy <- x$snp[k]; cv$best_retained_proxy_r2 <- r2[k]
++          cv$pass <- cv$lead_retained || r2[k] >= cfg$association_gate[[label]]$min_proxy_r2
++        } else cv$pass <- cv$lead_retained && cv$abf_mass_retained + 1e-12 >= min_association_coverage
++        cv
+       })
++      names(coverage) <- names(profiles)
+       record$qc$association <<- coverage
+       coverage_table <- do.call(rbind, lapply(names(profiles), function(label) {
+         p <- profiles[[label]]; p$trait <- label; p$retained <- p$snp %in% x$snp; p
+       }))
+       write_table(coverage_table, file.path(out, "association_coverage.tsv"))
+-      if (any(vapply(coverage, function(c) !c$lead_retained ||
+-                     c$abf_mass_retained + 1e-12 < min_association_coverage, logical(1)))) {
++      if (!all(vapply(coverage, function(cv) isTRUE(cv$pass), logical(1)))) {
+         record$status <<- "review_required"
+         stop("Association coverage requires review: lost lead variant or regional ABF evidence; no colocalization posterior computed",
+              call. = FALSE)
