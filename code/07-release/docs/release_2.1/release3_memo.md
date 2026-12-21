@@ -1,5 +1,7 @@
 # Release 3.0 (full GRCh38 rebuild) — go/no-go memo
 
+> Historical proposal. The GRCh38 rebuild was completed on 16 December 2026. [Release 3.1](../release_3.1/README.md) supersedes it for new analyses.
+
 Wen et al. 2024 fetal-brain xQTL release, `shared/dev-brain-bulk/wen-science-2024/`. Written 2026-12-01 after the release 2.1 review.
 Nothing in this memo has been executed.
 

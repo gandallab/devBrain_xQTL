@@ -1,5 +1,16 @@
 # CHANGELOG — shared/dev-brain-bulk/wen-science-2024
 
+## 2026-12-21 · Release 3.1
+
+- Restored two splicing labels before adjustment for study and rebuilt all eight splicing panels. Sample membership, gene and transcript results, genotypes and gene prediction weights match 3.0.
+- Added ordinary nominal P cutoffs for splicing. For all 22 panels use `qval < 0.05` for significance. The fitted threshold pairs with `pval_true_df`.
+- Corrected the reported maximum difference across indexed lookups. Each original lookup passed the same tolerance. See the [validation results](release_3.1/validation/README.md).
+- Published the [analysis code](../release_3.1/README.md) and [release guide](release_3.1/README.md). The dataset remains on Respublica. The historical `wen_coloc` command still uses 2.1.
+
+## 2026-12-16 · Release 3.0
+
+The first GRCh38 rebuild used re-called HDBR genotypes, TOPMed imputation, dosage-based mapping in 22 panels and rebuilt gene prediction weights. This version remains available for reproduction. Both 2.1 and 3.0 retain the original splicing assignments.
+
 ## 2026-12-02 (cleanup: release 2.0 files superseded in 2.1 deleted)
 - Decision (M. Gandal): delete the files superseded in release 2.1, as on 2026-11-29. 58 files, 3.7 GiB, listed with bytes, md5, reason and
   replacement in `99-superseded/DELETED_2026-12-02.tsv` (summary: `99-superseded/README.md`).

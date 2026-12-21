@@ -1,5 +1,7 @@
 # Wen et al. 2024 (Science) developing-human-brain xQTL release — lab copy
 
+> **Historical guide for Release 2.1.** Use [Release 3.1](release_3.1/README.md) for new work on GRCh38. It corrects two reversed splicing labels retained in 2.1 and 3.0. The instructions below, including `wen_coloc`, refer to 2.1.
+
 Paper: Wen C, ..., Gandal MJ. "Cross-ancestry atlas of gene, isoform, and splicing regulation in the developing human brain."
 Science 384(6698):eadh0829 (2024). doi:10.1126/science.adh0829. PMCID PMC12147038. Preprint 2023, so older lab paths say "Wen2023"/"WenGandal2023".
 Code: https://github.com/gandallab/devBrain_xQTL . Public release: Synapse syn50897018 (login needed to download) and the GitHub release assets.

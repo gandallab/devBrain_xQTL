@@ -1,5 +1,7 @@
 # QUICKSTART: colocalise any GWAS with the Wen 2024 fetal-brain QTLs
 
+> **This command runs Release 2.1.** Its splicing inputs retain two reversed labels. For new analyses use the [3.1 guide](release_3.1/README.md). The current wrapper does not select the panel-specific donors and genotypes required by 3.1.
+
 Runs on Respublica (log in to the login node, then submit; the tool itself submits SLURM jobs).
 
 ```bash
