@@ -1,13 +1,14 @@
 """Conditional (tensorQTL map_independent) for significant features of one panel.
 Uses the genome-wide per-feature permutation table so the FDR-derived threshold is global; per-chromosome checkpoints.
+Subsets only create checkpoints.
 usage: run_finemap.py <panel> [chroms]"""
 import sys, os, time, numpy as np, pandas as pd, torch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from tq_common import read_cov, read_samples, read_bed_sorted
+from tq_common import AUTOSOMES, select_chromosomes, read_cov, read_samples, read_bed_sorted
 from tensorqtl import pgen, cis, susie
 S = os.environ['A']; M = os.environ['R']+'/00_restricted'
 panel = sys.argv[1]
-chroms = sys.argv[2].split(',') if len(sys.argv) > 2 else [str(i) for i in range(1, 23)]
+chroms = select_chromosomes(sys.argv[2] if len(sys.argv) > 2 else 'all')
 man = pd.read_csv(f'{S}/inputs/manifest_r3.tsv', sep='\t').set_index('panel'); gs = man.loc[panel, 'genotype_set']
 inp = f'{S}/inputs/{panel}'; out = os.environ.get('FM_OUT', f'{S}/finemap/{panel}'); os.makedirs(out, exist_ok=True)
 perm_file = os.environ.get('PERM_FILE', f'{S}/perm/{panel}/{panel}.feature.cis_perm.tsv.gz')
@@ -35,6 +36,9 @@ for C in chroms:
         ind.to_parquet(fi)
     print(f'chr{C}: {int(k.sum())} features {time.time() - t0:.0f}s', flush=True)
     del gdf; torch.cuda.empty_cache()
+if chroms != AUTOSOMES:
+    print("Chromosome checkpoints only. Run all autosomes to produce panel conditional signals.")
+    sys.exit(0)
 ind = pd.concat([pd.read_parquet(f'{out}/independent.chr{C}.parquet') for C in chroms])
 ind.to_csv(f'{out}/{panel}.cis_independent_qtl.tsv.gz', sep='\t', index=False, float_format='%.6g')
 print("conditional signals",len(ind),flush=True)

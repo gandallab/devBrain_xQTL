@@ -24,9 +24,11 @@ In the comparison tables, `r3_` and `original` refer to 3.0. The prefixes `cand_
 
 ## Evidence for the label correction
 
-The normalized splicing columns followed the study-qualified library order. The renaming step exchanged two labels while the numerical columns stayed in place. We traced the first 24 introns through the historical inputs for each panel. The combined panel included both affected columns. Five other panels included one each. The African ancestry and second trimester panels included neither.
+**Which labels belong to the columns?** The [source trace](../../../release_3.1/pilot/check_splice_order.py) links the alignment file list and the junction extraction task to the study records. The task assigned a suffix to distinguish two libraries with the same base identifier. The LeafCutter library list and the normalized matrix header agreed. A later renaming step exchanged the two labels while leaving the numerical columns in place. We traced the first 24 introns through the historical inputs for each panel. The combined panel included both affected columns. Five other panels included one each. The African ancestry and second trimester panels included neither.
 
-We checked the assignments independently of the sample lists. For each affected study, the check estimated the adjustment from the other libraries and predicted the held-out column. For both columns, the verified assignment matched across 6,547 chromosome 22 introns within 1.8 × 10⁻¹⁵. The reversed assignment failed the 10⁻⁷ tolerance for every intron in each column.
+**Did the rebuild follow those records?** [ComBat](../../../release_3.1/pilot/rebuild.R) used the restored labels to adjust for study. For each intron, the [numerical check](../../../release_3.1/splicing/code/verify_corrected.R) estimated the relationship between raw and adjusted values from the other libraries in the same study. It then predicted each affected column in the existing adjusted matrix. The two columns were held out of this prediction step only. Both had contributed to the ComBat fit.
+
+For each column, using the recorded library order reproduced all 6,547 adjusted chromosome 22 values within 1.8 × 10⁻¹⁵. Substituting the other library's raw values exceeded the 10⁻⁷ tolerance for every intron. This checks that the values followed the intended columns through adjustment. The test assumes the recorded library identities and cannot independently establish them.
 
 We also matched the corrected pilot values after rank normalization to the mapping inputs, then refit all 52,376 chromosome 22 panel–intron associations at the reported lead using installed alternate-allele dosages and covariates. Effect directions agreed throughout. The largest absolute differences were 1.25 × 10⁻⁶ or less in slope and 6.42 × 10⁻⁵ or less in log₁₀ P. These checks test the library order and its use in mapping. They provide no independent RNA-to-DNA identity test for every donor. The 14 gene and transcript panels were carried forward by checksum.
 
@@ -49,7 +51,7 @@ The original significant set consists of unique intron identifiers with q < 0.05
 
 ## Leads and numerical precision
 
-Of the originally significant panel–intron pairs, 101,627 retained the same lead variant and all of these retained the same effect direction. Another 8,589 changed lead. In 2,858 cases the old and new lead had squared dosage correlation below 0.8. Of those, 2,621 remained significant. Recheck prior locus-specific interpretations with the corrected results.
+Of the panel–intron pairs significant in 3.0, 101,627 retained the same lead variant in 3.1 and all of these retained the same effect direction. Another 8,589 changed lead. In 2,858 cases the old and new lead had squared dosage correlation below 0.8. Of those, 2,621 remained significant. Recheck prior locus-specific interpretations with the corrected results.
 
 The audit compared exported minimum P values with the nominal P values in permutation files for 3,166,333 panel–feature pairs. Three differed by more than 0.006% in relative terms. Two were corrected splicing results in `sqtl_mixed`. The other was an inherited `isoqtl_mixed` result. Double-precision regression checks preserved the lead, direction and significance decision in each case. The original permutation results stand. The unrounded nominal pair file for the transcript was unavailable.
 

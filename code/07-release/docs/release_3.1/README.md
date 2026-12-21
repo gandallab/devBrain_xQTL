@@ -4,7 +4,9 @@
 
 Released 21 December 2026. The data are available to authorized lab members on Respublica. This repository provides the analysis code, documentation and aggregate checks. The original study is Wen et al., *Science* (2024), [Cross-ancestry atlas of gene, isoform, and splicing regulation in the developing human brain](https://doi.org/10.1126/science.adh0829).
 
-Use the parent folder's 2.1 data for historical reproduction of the paper and the sibling 3.0 folder to reproduce the first GRCh38 rebuild. Both retain the historical splicing assignments. Record the release directory in analysis outputs because the dataset column uses the same names across versions.
+Use the parent folder's 2.1 data for historical reproduction of the paper and the sibling 3.0 folder to reproduce the first GRCh38 rebuild. Both retain the two reversed labels in the historical splicing inputs. Record the release directory in analysis outputs because the dataset column uses the same names across versions.
+
+**The changes reported here compare 3.1 with 3.0.** They do not quantify the effect on the paper's results or on each separately distributed study resource.
 
 [Panel index](panels.tsv) · [Analysis code](../../release_3.1/README.md) · [Validation](validation/README.md)
 
@@ -18,7 +20,7 @@ cd "${WEN_ROOT:?Set WEN_ROOT to the dataset parent}/release-3.1-GRCh38"
 tabix 01-coloc-ready/sqtl_mixed.GRCh38.tsv.gz 20:21326469-21326469
 ```
 
-Use the corrected lead, effect, significance, conditional signals and fine-mapping results together. Revisit earlier splicing analyses that depend on these estimates, including colocalization. Of 8,589 originally significant panel–intron pairs that changed lead, 2,858 switched to a variant with squared dosage correlation below 0.8. For 2,621 of those, the intron still met the significance threshold. A lead change alone cannot establish a causal variant.
+Use the corrected lead, effect, significance, conditional signals and fine-mapping results together. Revisit earlier splicing analyses that depend on these estimates, including colocalization. Of 8,589 panel–intron pairs significant in 3.0 that changed lead in 3.1, 2,858 switched to a variant with squared dosage correlation below 0.8. For 2,621 of those, the intron still met the significance threshold. A lead change alone cannot establish a causal variant.
 
 **Access.** Keep individual data on Respublica. The release uses the lab group permissions. The `00_restricted/` directory contains genotypes, sample links, panel sample lists and covariates. Corrected intron phenotype matrices and intermediate files remain in the separate build workspace.
 
@@ -28,7 +30,7 @@ Use the corrected lead, effect, significance, conditional signals and fine-mappi
 
 Two libraries from different studies shared a base identifier. The normalized splicing matrix followed the original library order. A later renaming step reversed two labels while leaving the values in place. We restored the library order before ComBat adjustment for study, refitted the splicing adjustment factors and reran association tests, permutations, conditional mapping and fine-mapping. Six panels contain one or both donors. The African ancestry and second trimester panels share the upstream study adjustment, so both were rebuilt too.
 
-The [input checks](validation/README.md#evidence-for-the-label-correction) establish the column assignments from the library records and the numerical values. This release did not realign reads, independently match each RNA sample to its DNA or revalidate gene and transcript associations.
+The [library records](validation/README.md#evidence-for-the-label-correction) provide the evidence for which labels belong to the two columns. The numerical checks test whether the rebuild used that order consistently. They cannot detect a misidentification shared by all the source records. This release did not realign reads, independently match each RNA sample to its DNA or revalidate gene and transcript associations.
 
 The combined panel retained 631 samples. It gained 884 significant introns and lost 835, for a total of 32,482. The [comparison table](validation/summary.tsv) reports all panels. An intron may appear in several panels.
 

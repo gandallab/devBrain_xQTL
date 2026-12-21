@@ -2,7 +2,9 @@
 
 # Developing brain mega xQTL
 
-**December 2026 update for users of the lab dataset.** [Release 3.1](code/07-release/docs/release_3.1/README.md) corrects two reversed labels in the splicing inputs and replaces all eight splicing panels. Use 3.1 for new GRCh38 analyses on Respublica. The [analysis code](code/07-release/release_3.1/README.md) and aggregate validation results are public. The links below describe the original study resources.
+**December 2026 update for users of the lab dataset.** [Release 3.1](code/07-release/docs/release_3.1/README.md) corrects two reversed labels in the historical splicing inputs retained in lab releases 2.1 and 3.0. Use 3.1 for new GRCh38 analyses on Respublica. The [analysis code](code/07-release/release_3.1/README.md) and aggregate validation results are public.
+
+The resources below describe the original study. The 3.1 comparison measures changes from lab release 3.0 across eight splicing panels. It does not measure the impact on each original study result.
 
 **Data sharing**
 - Final supplemental tables available with the paper.

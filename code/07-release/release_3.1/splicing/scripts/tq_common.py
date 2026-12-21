@@ -1,6 +1,17 @@
 """Shared helpers for Wen Release 3.0 tensorQTL runs."""
 import numpy as np, pandas as pd, scipy.stats as ss
 
+AUTOSOMES = tuple(str(i) for i in range(1, 23))
+
+def select_chromosomes(spec):
+    """Only a complete set of 22 distinct autosomes can produce panel results."""
+    if spec == 'all':
+        return AUTOSOMES
+    requested = spec.split(',')
+    if len(set(requested)) != len(requested) or not set(requested).issubset(AUTOSOMES):
+        raise ValueError("Expected 'all' or unique chromosomes from 1 through 22")
+    return tuple(c for c in AUTOSOMES if c in requested)
+
 def fastqtl_normal(df):
     """Row-wise FastQTL --normal: average ranks, qnorm((r-0.5)/max(r))."""
     X = df.values.astype(float)

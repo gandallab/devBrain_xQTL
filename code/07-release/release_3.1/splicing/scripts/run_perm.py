@@ -1,16 +1,17 @@
 """tensorQTL cis permutation pass for one Release 3.0 panel.
 Per-feature map_cis for all panels; grouped map_cis (gene) for isoQTL/sQTL with all group members placed at the gene TSS
 (GRCh38), as in the 2020 tx_grp / leafcutter_grp beds. Per-chromosome checkpoints; Storey q-values at the end.
+Subsets only create checkpoints. Run with all autosomes to calculate panel q-values.
 usage: run_perm.py <panel> <outdir> [mode: feature|group|both] [chroms] [nperm]"""
 import sys, os, time, numpy as np, pandas as pd, torch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from tq_common import read_cov, read_samples, read_bed_sorted
+from tq_common import AUTOSOMES, select_chromosomes, read_cov, read_samples, read_bed_sorted
 from tensorqtl import pgen, cis, post
 S = os.environ['A']; M = os.environ['R']+'/00_restricted'
 R = os.environ['R']
 panel, out = sys.argv[1], sys.argv[2]
 mode = sys.argv[3] if len(sys.argv) > 3 else 'both'
-chroms = sys.argv[4].split(',') if len(sys.argv) > 4 and sys.argv[4] != 'all' else [str(i) for i in range(1, 23)]
+chroms = select_chromosomes(sys.argv[4] if len(sys.argv) > 4 else 'all')
 nperm = int(sys.argv[5]) if len(sys.argv) > 5 else 10000
 q = panel.split('_')[0]
 man = pd.read_csv(f'{S}/inputs/manifest_r3.tsv', sep='\t').set_index('panel'); gs = man.loc[panel, 'genotype_set']
@@ -56,9 +57,14 @@ for md in modes:
         res.to_parquet(f)
         print(f'{md} chr{C}: {len(res)} rows {time.time() - t0:.0f}s', flush=True)
         del gdf; torch.cuda.empty_cache()
+    if chroms != AUTOSOMES:
+        continue
     allr = pd.concat([pd.read_parquet(f'{out}/{md}.chr{C}.parquet') for C in chroms])
     allr = allr[allr['pval_beta'].notna()] if 'pval_beta' in allr else allr
     post.calculate_qvalues(allr, fdr=0.05)
     allr.to_csv(f'{out}/{panel}.{md}.cis_perm.tsv.gz', sep='\t', float_format='%.17g')
     print(md, 'significant at q<0.05:', int((allr['qval'] < 0.05).sum()), 'of', len(allr), flush=True)
-open(f'{out}/perm.done', 'w').close()
+if chroms == AUTOSOMES:
+    open(f'{out}/perm.done', 'w').close()
+else:
+    print("Chromosome checkpoints only. Run all autosomes to produce panel q-values.")

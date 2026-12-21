@@ -13,7 +13,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import pgenlib
 from scipy import stats
 
 PANELS = [
@@ -204,8 +203,36 @@ def check_integrity(cand, rel, out_dir):
     return res
 
 
+def require_integrity(report):
+    """Keep the audit record on failure, but do not publish comparison tables."""
+    panels = set(PANELS)
+    failures = []
+    large = report["large_tables_checked"]
+    if (not report["checks_complete_exists"] or not report["checks_complete_text"]
+            or report["sha256sums_entries"] != 194
+            or report["small_files_hashed_ok"] != 186 or report["integrity_failures"]
+            or set(large) != panels or not all(r["bytes_match"] and r["tbi_ok"] for r in large.values())):
+        failures.append("candidate inventory")
+    if report["mixed_validation_archive_ok"] != 12 or report["mixed_validation_archive_fail"]:
+        failures.append("precision archive")
+    samples = report["sample_lists_identical_to_r3"]
+    if set(samples) != panels or not all(samples.values()):
+        failures.append("panel sample lists")
+    checks = report["tabix_and_thresholds"]
+    if set(checks) != panels or not all(
+        row["feature_cutoff_scale_ok"] and row["group_cutoff_scale_ok"]
+        and row["spotcheck_ok"] == 80 and row["spotcheck_fail"] == 0
+        for row in checks.values()
+    ):
+        failures.append("significance cutoffs or indexed lookups")
+    if failures:
+        raise RuntimeError("Review stopped. See integrity.json for " + ", ".join(failures))
+
+
 def compute_changed_lead_ld(cand, rel, panel, genotype_set, changed_df):
     """Exact in-sample dosage r^2 between Release 3.0 lead and candidate lead for changed leads."""
+    import pgenlib
+
     if len(changed_df) == 0:
         return pd.Series(dtype=np.float64)
 
@@ -410,10 +437,13 @@ def main():
     cand = Path(os.environ["CAND"])
     rel = Path(os.environ["REL"])
     out_dir = Path(os.environ["REVIEW_OUT"])
-    out_dir.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if any(out_dir.iterdir()):
+        raise RuntimeError("Use a new or empty REVIEW_OUT directory.")
 
     print("1. Running independent integrity & tabix audit...")
     integrity = check_integrity(cand, rel, out_dir)
+    require_integrity(integrity)
     print(
         "Integrity:",
         integrity["small_files_hashed_ok"],

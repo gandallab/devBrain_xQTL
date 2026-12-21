@@ -35,7 +35,7 @@ def main():
             exact += 1
         else:
             require(entry["source_type"] == "adapted", name)
-    require((len(sources), exact) == (35, 25), "Source inventory")
+    require((len(sources), exact) == (35, 21), "Source inventory")
 
     panels = read(DOCS / "panels.tsv", "panel")
     counts = read(TABLES / "panel_checks.tsv", "panel")

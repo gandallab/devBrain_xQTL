@@ -10,7 +10,7 @@ From `code/07-release/release_3.1`, run the following with Python 3.11 or later.
 
 ```sh
 python3 -B check_public.py
-for suite in pilot splicing/code precision
+for suite in pilot splicing/code splicing/scripts precision validation
 do
     (cd "$suite" && python3 -B -m unittest discover -v) || exit 1
 done
@@ -31,7 +31,9 @@ done
 
 ## Checks with authorized data access
 
-Run on a Respublica compute node in a new private working directory. Set `SRC` to the absolute path of this code directory, `WEN_ROOT` to the parent of the two GRCh38 releases, `WEN_CANDIDATE` to the verified corrected build and `D` to the verified chromosome 22 pilot archive. In these checks `D` contains the pilot, while the installed release is under `WEN_ROOT`. The two table comparisons write aggregate results in the current directory. Use the [recorded environment](../docs/release_3.1/validation/versions.json) and keep assertions enabled.
+With only the installed lab dataset, follow the [checksum instructions](../docs/release_3.1/README.md#verify-a-lab-copy). The checks below also require the restricted build archives. The corrected phenotype matrices and the chromosome 22 pilot inputs are tracked in separate checksum lists outside the installed dataset.
+
+Run on a Respublica compute node in a new private working directory. Export `SRC` as the absolute path of this code directory and `WEN_ROOT` as the parent of the two GRCh38 releases. For the archive paths, export `WEN_CANDIDATE` as the verified eight-panel build and `D` as the verified chromosome 22 pilot. The two table comparisons write aggregate results in the current directory. Use the [recorded environment](../docs/release_3.1/validation/versions.json) and keep assertions enabled.
 
 ```sh
 set -eu
@@ -44,11 +46,15 @@ python3 -B "$SRC/validation/pairing.py"
 cmp pairing.tsv "$release/docs/validation/pairing.tsv"
 ```
 
-The first check reads the inventory, source records and file sizes. For a full reread of the release, follow the [checksum instructions](../docs/release_3.1/README.md#verify-a-lab-copy). The remaining checks compare the significance calls and chromosome 22 regressions with the installed summaries.
+The first check verifies the published inventory digest, the three inventory files, all 81 metadata files, file sizes and the source records for the 532 data files. Use the full checksum command to verify the data bytes. The remaining checks compare the significance calls and chromosome 22 regressions with the installed summaries.
 
 ## Build inputs and provenance
 
 The historical build requires the original controlled inputs, working directories, checkpoints and software. Several scripts verify specific file digests and job records. Site launchers, deployment writers and the original 3.0 build are outside this directory. The table below identifies the variables used at each stage.
+
+In this copy, a chromosome subset given to `run_perm.py`, `run_finemap.py` or `run_susie_exact.py` only creates or resumes chromosome checkpoints. Rerun with all 22 autosomes to calculate panel-wide q-values and assemble the final tables. Keep the scripts together with this version of `tq_common.py`. Use a new workspace whenever the panel, inputs or model settings change because the mapping scripts reuse existing checkpoints.
+
+Run `review_candidate.py` with a new or empty `REVIEW_OUT` directory. If the inventory, precision archive, donor lists, cutoffs or indexed lookups fail the audit, the script stops before writing comparison tables. Inspect `integrity.json` in that directory for the completed audit checks.
 
 | Stage | Environment and working files |
 | --- | --- |
@@ -58,4 +64,4 @@ The historical build requires the original controlled inputs, working directorie
 | Review and precision | `CAND` is the corrected build, `REL` is the 3.0 installation and `REVIEW_OUT` is a new private review directory. The precision checks also use `WEN_SCRATCH`, the original scratch parent. |
 | Assembly | The command-line entry point of `audit.py` checks a staged tree before installation. Its `audit_panels` function also accepts the installed directory with the original copy receipts and metadata. Use `verify_release.py` for the post-installation checks. |
 
-In [sources.tsv](sources.tsv), `repository_file` is relative to this directory. `installed_file` and `installed_sha256` refer to the file in the lab release. The `exact` rows are identical copies. The `adapted` rows include changes to paths, tool lookup, verification of original script digests or omission of deployment operations and locus-specific reports. Their digests identify the archived originals. The pilot reconstruction, supplemental checks, tests and this guide provide additional context. The public pilot uses the source headers to recover the pair without publishing donor labels.
+In [sources.tsv](sources.tsv), `repository_file` is relative to this directory. `installed_file` and `installed_sha256` refer to the file in the lab release. The `exact` rows are identical copies. The `adapted` rows include changes to paths, tool lookup, verification, chromosome checkpoint handling or omission of deployment operations and locus-specific reports. Their digests identify the archived originals. The pilot reconstruction, supplemental checks, tests and this guide provide additional context. The public pilot uses the source headers to recover the pair without publishing donor labels.

@@ -3,11 +3,12 @@ tensorQTL 1.0.10 susie.get_purity() computes purity on an unseeded random 100-SN
 so CS retention near min |r| 0.5 is not reproducible. Here get_purity is replaced by an all-SNP version, and the purity
 of every retained CS is written out (min/mean/median |r|, cs_min_r2 = min r^2, cs_size).
 Same model as run_finemap.py: L=10, coverage 0.95, min_abs_corr 0.5, MAF 0.01, max_iter 200, +-1 Mb, q<=0.05 features.
+Subsets only create checkpoints.
 usage: run_susie_exact.py <panel> [chroms]  (FM_OUT overrides the output dir)"""
 import sys, os, time, numpy as np, pandas as pd, torch
 S = os.environ['A']; M = os.environ['R']+'/00_restricted'
 sys.path.insert(0, f'{S}/scripts')
-from tq_common import read_cov, read_samples, read_bed_sorted
+from tq_common import AUTOSOMES, select_chromosomes, read_cov, read_samples, read_bed_sorted
 from tensorqtl import pgen
 import tensorqtl.susie as ts
 
@@ -42,7 +43,7 @@ ph_all, pos_all = read_bed_sorted(f'{inp}/pheno.bed.gz'); ph_all = ph_all[sample
 cis_df = pd.read_csv(f'{S}/perm/{panel}/{panel}.feature.cis_perm.tsv.gz', sep='\t', index_col=0)
 sig = cis_df.index[cis_df['qval'] < 0.05]
 print(f'{panel}: {len(sig)} significant features', flush=True)
-chroms = sys.argv[2].split(',') if len(sys.argv) > 2 else [str(i) for i in range(1, 23)]
+chroms = select_chromosomes(sys.argv[2] if len(sys.argv) > 2 else 'all')
 for C in chroms:
     fs, fl = f'{out}/susie.chr{C}.parquet', f'{out}/calls.chr{C}.tsv'
     if os.path.exists(fs) and os.path.exists(fl): continue
@@ -79,6 +80,9 @@ for C in chroms:
     print(f'chr{C}: {int(k.sum())} features, {len(REC)} fits, {len(used)} with CS, '
           f'{sum(r["has_cs"] and not r["converged"] for r in REC)} with CS but not converged, {time.time() - t0:.0f}s', flush=True)
     del gdf; torch.cuda.empty_cache()
+if chroms != AUTOSOMES:
+    print("Chromosome checkpoints only. Run all autosomes to produce panel credible sets.")
+    sys.exit(0)
 sus = pd.concat([pd.read_parquet(f'{out}/susie.chr{C}.parquet') for C in chroms])
 calls = pd.concat([pd.read_csv(f'{out}/calls.chr{C}.tsv', sep='\t') for C in chroms])
 sus.to_csv(f'{out}/{panel}.susie_cs.tsv.gz', sep='\t', index=False, float_format='%.6g')

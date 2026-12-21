@@ -2,6 +2,8 @@
 # wen_coloc - SuSiE-coloc of any GWAS against every Wen et al. 2024 fetal-brain eQTL/isoQTL/sQTL panel (Respublica).
 # Docs: /mnt/isilon/gandal_lab/shared/dev-brain-bulk/wen-science-2024/QUICKSTART_coloc.md
 set -euo pipefail
+printf '%s\n' 'Warning: wen_coloc targets Release 2.1. Its splicing panels retain two reversed labels.' \
+    'The --build option selects GWAS coordinates. This workflow cannot use the corrected Release 3.1 panels.' >&2
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 CFG=$HERE/wen_coloc_config.json
 PY=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["python"])' "$CFG" 2>/dev/null || echo "$HERE/../env/bin/python")

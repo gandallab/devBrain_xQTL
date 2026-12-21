@@ -53,6 +53,8 @@ st.to_csv(f'{run}/loci_status.tsv',sep='\t',index=False)
 def cnt(x): return x.value_counts().to_dict() if len(x) else {}
 pairs_status=cnt(res.drop_duplicates(['locus','pair']).status) if len(res) else {}
 lines=[f"# wen_coloc run report", "",
+ "**Historical workflow for Release 2.1.** Its splicing panels retain two reversed labels. "
+ "The GWAS genome build does not switch this workflow to the corrected Release 3.1 panels.", "",
  f"GWAS: {RUN['gwas']} ({RUN['build']}, type {RUN['type']}, N {RUN['N']}{', s '+str(RUN['s']) if RUN.get('s') else ''})",
  f"Method: SuSiE-coloc through the pinned hub colocalization runner (commit {CFG['hub_commit'][:12]}, opt-in patches in hub_colocalization/PATCHES.md); GWAS LD = UKB EUR 20k (GRCh38); QTL LD = in-sample Wen genotypes of each panel's QTL samples (mean-imputed r). wen_coloc {CFG.get('version','')}: each QTL trait table holds every coloc-usable tested variant of the feature; evidence gates: GWAS side lead or UKB r2 >= {D.get('gwas_proxy_r2','-')} proxy retained, QTL side lead or panel-LD r2 >= {D.get('qtl_proxy_r2','-')} proxy retained (otherwise review_required); the variant-overlap minimum ({D['min_overlap']}) applies to {', '.join(D.get('min_overlap_traits',['trait1','trait2']))}.",
  f"Priors p1={D['p1']} p2={D['p2']} p12={D['p12']}; H4 threshold {D['h4_threshold']}; loci = all P < {D['lead_p']} GWAS SNPs grouped when within {2*D['window']} bp, window = first to last significant SNP +-{D['window']} bp (split above {D.get('max_locus_snps','-')} SNPs); each pair is restricted to the window part covered by the feature's cis SNPs; features with min P < {D['feature_min_p']} in the window and TSS/intron start within {D.get('feature_max_dist',D['window'])} bp of a significant SNP.",
